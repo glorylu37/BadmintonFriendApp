@@ -1,20 +1,5 @@
-<view class="page">
-  <view class="intro">
-    <text class="title">动作自我测评</text>
-    <text class="text">后续将接入开源姿态分析项目。当前原型用于验证“提交测评后生成标签”的核心流程。</text>
-  </view>
-
-  <view wx:if="{{!submitted}}" class="card">
-    <text class="card-title">本次练习</text>
-    <text class="detail">建议上传一段清晰的高远球或杀球练习视频。</text>
-    <button class="primary" bindtap="submitAssessment">生成演示测评结果</button>
-  </view>
-
-  <view wx:else class="card">
-    <text class="card-title">测评完成</text>
-    <text class="detail">系统已根据演示结果生成可用于约球筛选的能力标签。</text>
-    <view class="tag-list">
-      <text wx:for="{{tags}}" wx:key="*this" class="tag">{{item}}</text>
-    </view>
-  </view>
+<view class="page"><view class="topbar"><text class="page-title">自测</text></view><view class="intro"><text class="text">上传高远球或步法短视频，获取能力标签和训练建议。</text></view>
+  <view wx:if="{{status === 'idle' || status === 'error'}}" class="card upload-card"><text class="upload-icon">↑</text><text class="card-title">选择练习视频</text><text class="detail">MP4 格式 · 不超过 60 秒 · 不超过 100MB</text><button class="primary" bindtap="chooseVideo">从相册选择</button><view wx:if="{{error}}" class="error">{{error}}</view></view>
+  <view wx:if="{{status === 'processing'}}" class="card"><text class="card-title">正在分析 {{videoName}}</text><text class="detail">{{videoMeta}} · 正在提取姿态关键点，请稍候</text><view class="progress"><view class="progress-inner"></view></view><text class="muted">分析通常在 60 秒内返回结果。原视频仅作本次处理，不会保存。</text></view>
+  <view wx:if="{{status === 'success'}}" class="card result-card"><text class="card-title">测评结果</text><text class="detail">{{videoName}} · 综合水平 {{result.level}}</text><view wx:for="{{result.scores}}" wx:key="name" class="score-row"><view class="score-head"><text>{{item.name}}</text><text class="score-value">{{item.value}}分</text></view><view class="bar"><view class="bar-inner" style="width: {{item.value}}%;"></view></view><text class="issue">{{item.issue}}</text></view><view class="tag-list"><text wx:for="{{result.tags}}" wx:key="*this" class="tag">{{item}}</text></view><view class="advice"><text class="advice-title">训练建议</text><text class="advice-text">{{result.advice}}</text><text class="basis">依据：{{result.basis}}（置信度 {{result.confidence}}）</text></view><text class="disclaimer">测评仅供训练和匹配参考，不作为专业运动诊断。</text><button wx:if="{{!result.confirmed}}" class="primary" bindtap="confirmResult">确认并保存</button><button wx:else class="secondary" bindtap="retry">再测一次</button></view>
 </view>
