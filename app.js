@@ -1,3 +1,5 @@
+const { loadProfile } = require("./utils/storage")
+
 App({
   globalData: {
     userProfile: {
@@ -9,5 +11,8 @@ App({
       displayVideo: "",
       displayVideoPublic: false
     }
+  },
+  onLaunch() {
+    this.globalData.userProfile = loadProfile(this.globalData.userProfile)
   }
 })
