@@ -44,6 +44,8 @@ function createFallbackAnalysis(meta, reason) {
     quality: "保守估计",
     limitations: LIMITATIONS,
     confirmed: false,
+    aiStatus: "pending",
+    trainingPlan: null,
     createdAt: new Date().toISOString(),
     fallbackReason: reason || "姿态分析服务不可用"
   }

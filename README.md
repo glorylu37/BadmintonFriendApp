@@ -14,7 +14,7 @@
 3. 自测：选择 MP4 短视频，完成校验、处理中、结果和确认保存。
 4. 我的：编辑昵称、地区、常用时段，管理展示视频公开开关。
 
-本学期 MVP 是“上传短视频 -> 姿态测评 -> 能力标签 -> AI训练建议 -> 用户确认保存”。寻友、聊天和资料页使用演示数据，不代表已接入真实多用户后端。
+本学期 MVP 是“上传短视频 -> 姿态测评 -> 能力标签 -> AI训练建议 -> 用户确认保存”。测评页调用微信云开发云函数生成个性化训练计划；寻友、聊天和资料页使用演示数据，不代表已接入真实多用户后端。
 
 姿态测评能力计划参考开源项目 ShuttlePoseReview、badminton_training 等，后续接入视频上传和姿态分析服务。测评结果仅用于训练与匹配参考，不作为医疗或专业运动诊断。
 
@@ -23,7 +23,8 @@
 - 微信小程序原生框架
 - 微信开发者工具 `2.01.2510290`
 - JavaScript、WXML、WXSS
-- 后续计划：本地运行 ShuttlePoseReview、微信云开发与 Python 姿态分析服务
+- 微信云开发云函数：`cloudfunctions/generateTrainingPlan`
+- 可选开源分析适配：ShuttlePoseReview 结构化 JSON
 
 ## 本地运行
 
@@ -31,6 +32,7 @@
 2. 选择“导入项目”。
 3. 选择本仓库根目录。
 4. 使用测试号或自己的小程序 AppID 编译运行。
+5. 如需启用 AI，在微信开发者工具“云开发”中部署 `cloudfunctions/generateTrainingPlan`，并按 `docs/wechat-ai-integration.md` 配置云函数环境变量。
 
 项目内 `project.config.json` 使用 `touristappid`，仅用于本地学习和演示；发布前必须替换为自己的 AppID。
 
@@ -47,6 +49,8 @@ BadmintonFriendApp/
 │   ├── assessment/        # 视频自测闭环
 │   ├── profile/           # 我的资料
 │   └── matches/           # 后续约球活动
+├── cloudfunctions/
+│   └── generateTrainingPlan/ # 微信云开发 AI 训练计划函数
 ├── project.config.json    # 微信开发者工具项目配置
 └── project.private.config.json # 本地私有配置，不提交
 ```

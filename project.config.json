@@ -31,6 +31,7 @@
     }
   },
   "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
   "libVersion": "3.9.2",
   "appid": "wx54c967606d7215b5",
   "projectname": "BadmintonFriendApp",

@@ -1,4 +1,5 @@
 const { loadProfile } = require("./utils/storage")
+const { initCloud } = require("./utils/cloud")
 
 App({
   globalData: {
@@ -13,6 +14,7 @@ App({
     }
   },
   onLaunch() {
+    initCloud()
     this.globalData.userProfile = loadProfile(this.globalData.userProfile)
   }
 })
