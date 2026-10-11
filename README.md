@@ -34,6 +34,8 @@
 4. 使用测试号或自己的小程序 AppID 编译运行。
 5. 如需启用 AI，在微信开发者工具“云开发”中部署 `cloudfunctions/generateTrainingPlan`，并按 `docs/wechat-ai-integration.md` 配置云函数环境变量。
 
+可用 `node scripts/exp4_static_checks.js` 检查视频校验和测评结构，使用 `node scripts/ai_integration_check.js` 检查微信云开发 AI 接入是否完整。
+
 项目内 `project.config.json` 使用 `touristappid`，仅用于本地学习和演示；发布前必须替换为自己的 AppID。
 
 ## 目录结构
