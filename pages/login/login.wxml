@@ -1,0 +1,5 @@
+<view class="page"><view class="brand">羽</view><text class="title">欢迎来到羽友</text><text class="subtitle">找到合适球友，记录每一次进步</text>
+  <view wx:if="{{mode === 'user'}}" class="card"><text class="card-title">课程演示账号</text><view class="account"><view class="icon">友</view><view class="copy"><text class="name">羽球新人</text><text class="note">普通用户 · 查看自己的测评与训练建议</text></view></view><button class="primary" bindtap="confirmUserLogin">进入演示账号</button><text class="admin-link" bindtap="showAdmin">管理员演示</text></view>
+  <view wx:else class="card admin-card"><text class="card-title">管理员演示登录</text><input class="input" value="{{adminUsername}}" data-field="adminUsername" bindinput="input" placeholder="账号" maxlength="30"/><input class="input" value="{{adminPassword}}" data-field="adminPassword" bindinput="input" password placeholder="密码" maxlength="30"/><button class="primary" bindtap="confirmAdminLogin">进入管理员演示</button><text class="account-hint">演示账号：admin　密码：admin123</text><text class="admin-link" bindtap="backToUser">返回普通用户</text></view>
+  <text wx:if="{{error}}" class="error">{{error}}</text><text class="footnote">本地账号仅展示页面角色，不能授权访问真实云端管理数据。</text>
+</view>

@@ -1,0 +1,12 @@
+{
+  "name": "badminton-friend-app-wechat-exp4",
+  "version": "2.0.0",
+  "private": true,
+  "description": "软件应用开发课程：原生微信小程序，无需 HBuilderX 编译",
+  "scripts": {
+    "check": "node scripts/native-check.js",
+    "test": "node --test scripts/native-tests.js",
+    "check:wechat": "node scripts/wechat-compile-check.js",
+    "check:baseline": "node scripts/baseline-check.js"
+  }
+}

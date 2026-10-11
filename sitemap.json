@@ -1,4 +1,1 @@
-{
-  "desc": "BadmintonFriendApp sitemap",
-  "rules": [{ "action": "allow", "page": "*" }]
-}
+{"desc": "课程实验演示，不参与搜索", "rules": [{"action": "disallow", "page": "*"}]}

@@ -1,98 +1,44 @@
-const LIMITATIONS = [
-  "结果来自单机位 2D 姿态或规则复盘，只适合相同用户、相近机位下的训练趋势对比。",
-  "检测结果不代表真实球速、真实力量或 3D 生物力学结论，也不作为医疗或专业诊断。"
-]
-
-function clampScore(value, fallback) {
-  const number = Number(value)
-  return Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : fallback
-}
-
-function clampConfidence(value, fallback) {
-  const number = Number(value)
-  return Number.isFinite(number) ? Math.max(0, Math.min(1, Number(number.toFixed(2)))) : fallback
-}
-
-function scoreOf(metric, fallback) {
-  if (!metric) return fallback
-  return clampScore(metric.score ?? metric.total_score ?? metric.value ?? metric.overall, fallback)
-}
-
-function evidenceOf(metric, defaultText) {
-  const breakdown = metric && metric.score_breakdown
-  if (!breakdown || typeof breakdown !== "object") return defaultText
-  const parts = Object.keys(breakdown).slice(0, 3).map(key => `${key}: ${breakdown[key]}`).join("；")
-  return parts ? `依据 ShuttlePoseReview 结构化指标（${parts}）。` : defaultText
-}
-
-function createFallbackAnalysis(meta, reason) {
-  const report = {
-    id: `report-${Date.now()}`,
-    source: "rule-fallback",
-    sourceLabel: "本地规则降级",
+const LIMITATIONS = ['单机位 2D 姿态指标仅适合训练参考，不等于真实球速、力量或三维生物力学结论。', '机位、遮挡和画质会影响可靠性；不提供医疗或专业运动诊断。']
+function newId() { return `report-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }
+function createFallbackAnalysis(meta) {
+  return {
+    id: newId(), source: 'demo', sourceLabel: '规则降级：演示指标（未分析视频动作）',
     video: { name: meta.name, size: meta.size, duration: meta.duration },
     scores: [
-      { name: "击球时机", value: 68, issue: "击球点略低，建议先稳定架拍高度。", evidence: "根据视频输入约束和可解释规则生成，未调用外部模型。" },
-      { name: "发力链", value: 64, issue: "下肢到躯干的衔接仍需练习。", evidence: "使用动作阶段规则进行保守估计，建议结合多次测评观察趋势。" },
-      { name: "回位恢复", value: 62, issue: "回中速度较慢，启动前重心偏后。", evidence: "使用回位稳定性规则进行保守估计，低置信度时不扩大结论。" }
+      { name: '击球时机', value: 68, issue: '演示训练方向：稳定准备姿态与击球点。', evidence: '固定样例分数，不是本次视频检测结论。' },
+      { name: '发力链', value: 64, issue: '演示训练方向：练习下肢与躯干衔接。', evidence: '固定样例分数，当前未提取姿态关键点。' },
+      { name: '回位恢复', value: 62, issue: '演示训练方向：低强度启动与回中。', evidence: '固定样例分数，不能据此判断真实动作缺陷。' }
     ],
-    level: "入门至初级",
-    tags: ["高远球待提升", "移动恢复待练习"],
-    advice: "先练习无球启动与回中，再进行高远球多球练习。每组 8—10 次，组间休息 60 秒。",
-    basis: "本次结果由本地可解释规则生成，建议结合连续多次同机位视频观察趋势。",
-    confidence: 0.58,
-    quality: "保守估计",
-    limitations: LIMITATIONS,
-    confirmed: false,
-    aiStatus: "pending",
-    trainingPlan: null,
-    createdAt: new Date().toISOString(),
-    fallbackReason: reason || "姿态分析服务不可用"
+    level: '待真实测评', tags: ['演示结果', '需姿态数据'], confidence: 0,
+    advice: '可进行低强度无球热身。本次仅演示业务闭环，请导入真实姿态 JSON 后再参考个性化分析。',
+    basis: '仅校验了视频格式、大小与时长。尚未对本次视频执行姿态识别，分数为预置演示数据。',
+    limitations: LIMITATIONS, confirmed: false, aiStatus: 'idle', trainingPlan: null, createdAt: new Date().toISOString()
   }
-  return report
 }
-
 function normalizeShuttlePoseReview(payload, meta) {
-  const strokes = Array.isArray(payload && payload.stroke_metrics) ? payload.stroke_metrics : []
-  const stroke = strokes[0] || {}
-  const timing = stroke.timing || {}
-  const chain = stroke.chain || {}
-  const recovery = stroke.recovery || {}
-  const confidence = clampConfidence(payload && (payload.confidence ?? stroke.confidence), 0.78)
-  const report = {
-    id: `report-${Date.now()}`,
-    source: "shuttleposereview",
-    sourceLabel: "ShuttlePoseReview 结构化结果",
-    video: { name: meta.name, size: meta.size, duration: meta.duration },
-    scores: [
-      { name: "击球时机", value: scoreOf(timing, 70), issue: "关注击球点高度和准备期姿态。", evidence: evidenceOf(timing, "依据 timing 结构化指标。") },
-      { name: "发力链", value: scoreOf(chain, 66), issue: "关注下肢、躯干、手臂和手腕的时序衔接。", evidence: evidenceOf(chain, "依据 chain 结构化指标。") },
-      { name: "回位恢复", value: scoreOf(recovery, 64), issue: "关注发力后的稳定时间和回中姿态。", evidence: evidenceOf(recovery, "依据 recovery 结构化指标。") }
-    ],
-    level: "入门至初级",
-    tags: ["动作复盘可用", confidence < 0.65 ? "建议重新拍摄" : "可继续训练"],
-    advice: "优先练习得分最低的指标，并保持相近机位进行下一次复测。",
-    basis: "指标来自 ShuttlePoseReview 的 2D 姿态复盘 JSON；页面仅展示可解释代理指标。",
-    confidence,
-    quality: confidence < 0.65 ? "低置信度" : "可用",
-    limitations: LIMITATIONS,
-    confirmed: false,
-    createdAt: new Date().toISOString()
-  }
-  return report
+  const stroke = payload && Array.isArray(payload.stroke_metrics) && payload.stroke_metrics[0]
+  if (!stroke) throw new Error('JSON 缺少 stroke_metrics 动作记录。')
+  const descriptors = [{ key: 'timing', name: '击球时机' }, { key: 'chain', name: '发力链' }, { key: 'recovery', name: '回位恢复' }]
+  const scores = descriptors.map(item => {
+    const metric = stroke[item.key]
+    const raw = metric && (metric.score != null ? metric.score : metric.total_score != null ? metric.total_score : metric.value)
+    if (raw == null || !Number.isFinite(Number(raw))) throw new Error(`JSON 缺少有效 ${item.key} 分数。`)
+    const breakdown = metric.score_breakdown || payload.score_breakdown && payload.score_breakdown[item.key]
+    const evidence = breakdown && typeof breakdown === 'object' ? Object.keys(breakdown).slice(0, 5).map(key => `${key}: ${JSON.stringify(breakdown[key])}`).join('；') : 'JSON 未提供细分依据，请谨慎解释该分数。'
+    return { name: item.name, value: Math.max(0, Math.min(100, Math.round(Number(raw)))), issue: String(metric.issue || '结合机位和细分指标复盘，不直接推断动作缺陷。'), evidence }
+  })
+  const rawConfidence = payload.confidence != null ? payload.confidence : stroke.confidence
+  const isDemo = !!payload._notice
+  const confidence = !isDemo && rawConfidence != null && Number.isFinite(Number(rawConfidence)) ? Math.max(0, Math.min(1, Number(rawConfidence))) : 0
+  return { id: newId(), source: isDemo ? 'demo' : 'shuttleposereview', sourceLabel: isDemo ? '导入的格式样例（不是视频检测结果）' : '导入 ShuttlePoseReview 结构化 JSON', video: { name: meta.name, size: meta.size, duration: meta.duration }, scores,
+    confidence, level: confidence >= 0.65 ? '训练参考' : '待可靠测评', tags: confidence >= 0.65 ? ['动作复盘可用'] : ['建议重新拍摄'],
+    advice: '优先复盘较低分指标；AI 建议应结合实际体能执行。', basis: '依据用户导入的 JSON，不代表小程序已自行运行姿态模型。请确认 JSON 对应所选视频。',
+    limitations: LIMITATIONS, confirmed: false, aiStatus: 'idle', trainingPlan: null, createdAt: new Date().toISOString() }
 }
-
-function runAnalysis(meta, options) {
-  const opts = options || {}
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (opts.fail) return reject(new Error("analysis service unavailable"))
-      if (opts.payload && Array.isArray(opts.payload.stroke_metrics) && opts.payload.stroke_metrics.length) {
-        return resolve(normalizeShuttlePoseReview(opts.payload, meta))
-      }
-      resolve(createFallbackAnalysis(meta, opts.reason))
-    }, 900)
+function runAnalysis(meta, options = {}) {
+  return Promise.resolve().then(() => {
+    if (options.fail) throw new Error('analysis-unavailable')
+    return options.payload ? normalizeShuttlePoseReview(options.payload, meta) : createFallbackAnalysis(meta)
   })
 }
-
-module.exports = { LIMITATIONS, createFallbackAnalysis, normalizeShuttlePoseReview, runAnalysis }
+module.exports = { runAnalysis, createFallbackAnalysis, normalizeShuttlePoseReview, LIMITATIONS }

@@ -1,0 +1,4 @@
+[
+  {"_id": "welcome-1", "id": "welcome-1", "title": "同校约球，轻松找到搭子", "description": "按水平、地区和时间发现合适球友", "enabled": true, "sort": 1},
+  {"_id": "welcome-2", "id": "welcome-2", "title": "羽友训练复盘", "description": "结构化指标与 AI 训练参考", "enabled": true, "sort": 2}
+]

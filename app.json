@@ -1,29 +1,15 @@
 {
-  "pages": [
-    "pages/index/index",
-    "pages/chat/chat",
-    "pages/assessment/assessment",
-    "pages/profile/profile",
-    "pages/matches/matches"
-  ],
-  "window": {
-    "navigationBarTitleText": "羽友",
-    "navigationBarBackgroundColor": "#FFFFFF",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#F7F7F7"
-  },
+  "pages": ["pages/login/login", "pages/index/index", "pages/chat/chat", "pages/assessment/assessment", "pages/profile/profile", "pages/matches/matches", "pages/role-center/role-center"],
+  "window": {"navigationBarTitleText": "羽友", "navigationBarBackgroundColor": "#FFFFFF", "navigationBarTextStyle": "black", "backgroundColor": "#F7F7F7"},
   "tabBar": {
-    "color": "#8A8A8A",
-    "selectedColor": "#07C160",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
+    "color": "#8A8A8A", "selectedColor": "#07C160", "backgroundColor": "#FFFFFF", "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/index/index", "text": "寻友" },
-      { "pagePath": "pages/chat/chat", "text": "聊天" },
-      { "pagePath": "pages/assessment/assessment", "text": "自测" },
-      { "pagePath": "pages/profile/profile", "text": "我的" }
+      {"pagePath": "pages/index/index", "text": "寻友", "iconPath": "static/tabbar/friends-gray.png", "selectedIconPath": "static/tabbar/friends-green.png"},
+      {"pagePath": "pages/chat/chat", "text": "聊天", "iconPath": "static/tabbar/chat-gray.png", "selectedIconPath": "static/tabbar/chat-green.png"},
+      {"pagePath": "pages/assessment/assessment", "text": "自测", "iconPath": "static/tabbar/assessment-gray.png", "selectedIconPath": "static/tabbar/assessment-green.png"},
+      {"pagePath": "pages/profile/profile", "text": "我的", "iconPath": "static/tabbar/profile-gray.png", "selectedIconPath": "static/tabbar/profile-green.png"},
+      {"pagePath": "pages/role-center/role-center", "text": "中心", "iconPath": "static/tabbar/center-gray.png", "selectedIconPath": "static/tabbar/center-green.png"}
     ]
   },
-  "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "style": "v2", "sitemapLocation": "sitemap.json"
 }

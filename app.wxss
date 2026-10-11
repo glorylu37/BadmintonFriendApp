@@ -10,3 +10,5 @@ button::after {
 .page { min-height: 100vh; box-sizing: border-box; }
 .muted { color: #8a8a8a; }
 .wx-green { color: #07c160; }
+
+.topbar{height:112rpx;padding:0 32rpx;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1rpx solid #eee}.page-title{font-size:38rpx;font-weight:700}.top-action{color:#07c160;font-size:26rpx}.notice{padding:20rpx 32rpx;color:#888;font-size:24rpx}.empty{padding:50rpx 32rpx;color:#888;line-height:1.7;text-align:center}.text-button{display:block;padding:18rpx;text-align:center;color:#576b95;background:transparent;font-size:24rpx}.tag-list{display:flex;flex-wrap:wrap;gap:10rpx;margin-top:18rpx}.tag{padding:8rpx 14rpx;background:#e9f8ef;color:#07c160;border-radius:5rpx;font-size:23rpx}.error{margin:16rpx 32rpx;color:#fa5151;line-height:1.6}

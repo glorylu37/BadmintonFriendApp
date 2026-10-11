@@ -1,9 +1,1 @@
-<view class="page">
-  <text class="title">附近球局</text>
-  <text class="subtitle">后续会根据测评标签推荐实力相近的球友。</text>
-  <view wx:for="{{matches}}" wx:key="title" class="card">
-    <text class="card-title">{{item.title}}</text>
-    <text class="detail">{{item.place}} · {{item.time}}</text>
-    <text class="level">适合：{{item.level}}</text>
-  </view>
-</view>
+<view class="page"><text class="title">附近约球</text><text class="subtitle">演示活动；后续根据真实测评标签推荐实力相近的球友。</text><view wx:for="{{matches}}" wx:key="title" class="card"><text class="card-title">{{item.title}}</text><text class="detail">{{item.place}} · {{item.time}}</text><text class="level">适合：{{item.level}}</text></view></view>

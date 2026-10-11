@@ -1,7 +1,6 @@
-<view class="page">
-  <view class="topbar"><text class="page-title">寻友</text><text class="top-action">筛选</text></view>
-  <view class="notice">根据你的水平和可约时段，发现附近球友</view>
-  <view class="profile-strip"><view class="avatar">{{profile.nickname.slice(0, 1)}}</view><view class="profile-copy"><text class="profile-name">{{profile.nickname}}</text><text class="profile-meta">{{profile.level}} · {{profile.region}}</text></view><text class="edit-link" bindtap="openProfile">我的资料</text></view>
-  <view class="section-label">附近球友</view>
-  <view wx:for="{{friends}}" wx:key="id" class="friend-card" data-friend="{{item}}" bindtap="openFriend"><view class="friend-avatar">{{item.nickname.slice(0, 1)}}</view><view class="friend-main"><view class="friend-title"><text>{{item.nickname}}</text><text class="level-badge">{{item.level}}</text></view><text class="friend-meta">{{item.region}} · {{item.availability}}</text><view class="tag-list"><text wx:for="{{item.tags}}" wx:key="*this" class="tag">{{item}}</text></view></view><text class="chevron">›</text></view>
+<view class="page"><view class="topbar"><text class="page-title">寻友</text><text class="top-action" bindtap="toggleFilter">{{filter ? '全部' : '筛选'}}</text></view><view class="notice">根据你的水平和可约时段，发现附近球友（演示资料）</view>
+  <swiper class="banner" indicator-dots autoplay circular><swiper-item wx:for="{{banners}}" wx:key="id"><view class="banner-card" bindtap="openMatches"><text class="banner-title">{{item.title}}</text><text class="banner-description">{{item.description}}</text></view></swiper-item></swiper>
+  <view class="profile-strip"><view class="avatar">{{avatarText}}</view><view class="profile-copy"><text class="profile-name">{{profile.nickname}}</text><text class="profile-meta">{{profile.level}} · {{profile.region}}</text></view><text class="edit-link" bindtap="openProfile">我的资料</text></view><view class="section-label">附近球友</view>
+  <view wx:for="{{friends}}" wx:key="id" class="friend-card" data-id="{{item.id}}" bindtap="openFriend"><view class="friend-avatar">{{item.avatarText}}</view><view class="friend-main"><view class="friend-title"><text>{{item.nickname}}</text><text class="level-badge">{{item.level}}</text></view><text class="friend-meta">{{item.region}} · {{item.availability}}</text><view class="tag-list"><text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text></view></view><text class="chevron">›</text></view>
+  <view wx:if="{{!friends.length}}" class="empty">暂无符合条件的球友，点击“全部”恢复样例。</view>
 </view>

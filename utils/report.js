@@ -1,24 +1,7 @@
-function confidenceLabel(value) {
-  const confidence = Number(value || 0)
-  if (confidence >= 0.8) return "较高"
-  if (confidence >= 0.65) return "中等"
-  return "较低"
-}
-
-function sourceLabel(source) {
-  if (source === "shuttleposereview") return "ShuttlePoseReview 结构化结果"
-  if (source === "rule-fallback") return "本地规则降级"
-  return "演示结果"
-}
-
 function decorateReport(report) {
-  if (!report) return null
-  return {
-    ...report,
-    sourceLabel: report.sourceLabel || sourceLabel(report.source),
-    confidenceLabel: confidenceLabel(report.confidence),
-    scoreAverage: Math.round(report.scores.reduce((sum, item) => sum + Number(item.value || 0), 0) / Math.max(1, report.scores.length))
-  }
+  if (!report || !Array.isArray(report.scores)) return null
+  const scores = report.scores.filter(item => item && typeof item === 'object').map(item => ({ ...item, value: Math.max(0, Math.min(100, Math.round(Number(item.value) || 0))) }))
+  const confidence = Math.max(0, Math.min(1, Number(report.confidence) || 0))
+  return { ...report, scores, confidence, confidenceLabel: confidence >= 0.8 ? '较高' : confidence >= 0.65 ? '中等' : '较低', scoreAverage: Math.round(scores.reduce((sum, item) => sum + item.value, 0) / Math.max(1, scores.length)), tags: Array.isArray(report.tags) ? report.tags : [], limitations: Array.isArray(report.limitations) ? report.limitations : [] }
 }
-
-module.exports = { confidenceLabel, sourceLabel, decorateReport }
+module.exports = { decorateReport }

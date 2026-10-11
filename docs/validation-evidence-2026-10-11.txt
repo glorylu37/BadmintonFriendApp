@@ -1,0 +1,41 @@
+# BadmintonFriendApp 原位覆盖验证证据
+
+日期：2026-10-11（Asia/Shanghai）
+目标：C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp
+来源：同课程 badmintonfriend-uni 的原生源码提交 796ff0f
+覆盖前：本仓库提交 5ae11b1
+说明：以下为本地模块模拟、源码检查和微信官方模板编译；未声称云函数已部署、真实视频姿态模型已运行或真实 AI 已连通。
+
+```text
+$ npm run check
+[PASS] 七页面、五底栏入口保留
+[PASS] 微信云函数 syncUser/listBanners/listHistory/saveAssessment/adminListUsers/adminGetUser/generateTrainingPlan
+[PASS] 原生源码和云函数语法检查通过；不代表云端已部署或真实 AI 已连通。
+
+$ npm test
+26 tests
+26 pass
+0 fail
+
+$ npm run check:wechat
+[PASS] wcc: 7 files; native compiler exit=0
+[PASS] wcsc: 7 files; native compiler exit=0
+[PASS] 官方 WXML/WXSS 编译器通过。模拟器操作、真机与云端连通仍需独立验证。
+
+$ npm run check:baseline
+[BASELINE B01] 合法MP4通过: true
+[BASELINE B02] 非MP4被拒绝: true
+[BASELINE B03] 超100MB被拒绝: true
+[BASELINE B04] 空输入被拒绝: true
+[BASELINE B05] 负数大小和时长仍被接受（问题）: true
+[BASELINE B06] 未确认报告已被缓存（问题）: true
+[BASELINE B07] 损坏历史对象导致保存抛异常（问题）: true
+[BASELINE B08] 非法嵌套AI计划被接受（问题）: true
+[BASELINE B09] 同ID重复保存历史数量: 1
+[BASELINE B10] 无姿态数据仍标规则分析（问题): {"source":"rule-fallback","confidence":0.58,"scores":[68,64,62]}
+[BASELINE B11] 空姿态JSON仍生成分数（问题）: 3
+[BASELINE B12] 临时路径被长期缓存（问题）: true
+```
+
+初版基线和新版修订记录见 docs/migration-test-matrix.md。截图、真机运行、真实云环境和真实 AI 成功证据仍需在微信开发者工具中实拍，不能用本日志替代。
+

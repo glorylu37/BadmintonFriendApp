@@ -1,0 +1,9 @@
+{
+  "_notice": "仅为格式演示样例，不是本次视频检测结果。使用真实结果时应删除此字段。",
+  "confidence": 0,
+  "stroke_metrics": [{
+    "timing": {"score": 68, "issue": "格式演示，不作真实动作评价", "score_breakdown": {"contact_sample": 0.68}},
+    "chain": {"score": 64, "issue": "格式演示，不作真实动作评价", "score_breakdown": {"sequence_sample": 0.64}},
+    "recovery": {"score": 62, "issue": "格式演示，不作真实动作评价", "score_breakdown": {"stability_sample": 0.62}}
+  }]
+}

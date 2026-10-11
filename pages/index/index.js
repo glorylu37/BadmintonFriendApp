@@ -1,17 +1,21 @@
-const app = getApp()
+const { DEFAULT_PROFILE, FRIENDS, BANNERS } = require('../../utils/sample-data')
+const { loadProfile } = require('../../utils/storage')
+const { requireLogin } = require('../../utils/auth')
+const { callCloud } = require('../../utils/cloud')
 Page({
-  data: {
-    profile: app.globalData.userProfile,
-    friends: [
-      { id: 1, nickname: "小林同学", region: "洪山区", availability: "周六晚", level: "入门至初级", tags: ["高远球稳定", "步法待提升"] },
-      { id: 2, nickname: "阿杰", region: "武昌区", availability: "周日上午", level: "初级", tags: ["双打默契", "网前积极"] },
-      { id: 3, nickname: "Momo", region: "光谷", availability: "工作日 19:00 后", level: "入门水平", tags: ["想练高远球", "可新手友好"] }
-    ]
+  data: { profile: DEFAULT_PROFILE, avatarText: '羽', banners: BANNERS, friends: FRIENDS, filter: false },
+  onShow() {
+    if (!requireLogin()) return
+    const profile = loadProfile(DEFAULT_PROFILE)
+    this.setData({ profile, avatarText: String(profile.nickname || '羽').slice(0, 1) })
+    callCloud('listBanners').then(result => { if (Array.isArray(result.banners) && result.banners.length) this.setData({ banners: result.banners }) }).catch(() => {})
   },
-  onShow() { this.setData({ profile: app.globalData.userProfile }) },
+  openProfile() { wx.switchTab({ url: '/pages/profile/profile' }) },
+  openMatches() { wx.navigateTo({ url: '/pages/matches/matches' }) },
+  toggleFilter() { const filter = !this.data.filter; this.setData({ filter, friends: filter ? FRIENDS.filter(item => item.region === this.data.profile.region || this.data.profile.region === '武汉') : FRIENDS }); wx.showToast({ title: filter ? '已筛选同地区' : '已恢复全部', icon: 'none' }) },
   openFriend(e) {
-    const friend = e.currentTarget.dataset.friend
-    wx.showModal({ title: friend.nickname, content: `${friend.region} · ${friend.availability}\n${friend.tags.join("、")}`, confirmText: "发起聊天", success: (res) => { if (res.confirm) wx.switchTab({ url: "/pages/chat/chat" }) } })
-  },
-  openProfile() { wx.switchTab({ url: "/pages/profile/profile" }) }
+    const friend = this.data.friends.find(item => item.id === e.currentTarget.dataset.id)
+    if (!friend) return
+    wx.showModal({ title: friend.nickname, content: `${friend.region} · ${friend.availability}\n${friend.tags.join('、')}\n此处为本地演示资料。`, confirmText: '发起聊天', success: res => { if (res.confirm) wx.switchTab({ url: '/pages/chat/chat' }) } })
+  }
 })

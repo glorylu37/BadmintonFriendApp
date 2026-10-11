@@ -1,72 +1,45 @@
-# BadmintonFriendApp
+# BadmintonFriendApp（羽友）
 
-一个用于羽毛球自我测评、能力标签和球友发现的微信小程序课程项目，产品名为“羽友”。
+软件应用开发课程使用的原生微信小程序。本次直接覆盖原有项目，路径仍为
+`C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp`。微信开发者工具中的 **BadmintonFriendApp** 卡片、AppID、Git 历史和本地私有配置保留，不需要新建项目或导入另一个文件夹。
 
-本仓库用于《AI软件开发环境安装与配置》实验，记录个人软件项目的初始化过程、运行入口、版本管理和后续开发方向。
-## 项目目标
+## 运行
 
-球友完成动作自我测评后，系统生成基础能力标签；发布或报名球局时，参与者可参考彼此的标签寻找实力相近的球友，并获得后续训练建议。
+打开原项目卡片 → 点击“编译” → 普通用户演示登录。七个页面：登录、寻友、聊天、自测、我的、附近约球、中心；底栏五个入口与图标。原生 JS/WXML/WXSS，无需 HBuilderX、Vue 或 uni-app 编译。
 
-当前原型验证四栏信息架构和一条核心流程：
+客户端保持在根目录的 `app.*`、`pages/`、`utils/`、`static/`；微信云函数在 `cloudfunctions/`。`project.config.json` 保留原 AppID 和项目名，`project.private.config.json` 未改动、不提交。
 
-1. 寻友：浏览昵称、水平、地区、时段和能力标签。
-2. 聊天：查看本地演示会话并发送消息。
-3. 自测：选择 MP4 短视频，完成校验、处理中、结果和确认保存。
-4. 我的：编辑昵称、地区、常用时段，管理展示视频公开开关。
+## 业务与检测边界
 
-本学期 MVP 是“上传短视频 -> 姿态测评 -> 能力标签 -> AI训练建议 -> 用户确认保存”。测评页调用微信云开发云函数生成个性化训练计划；寻友、聊天和资料页使用演示数据，不代表已接入真实多用户后端。
+选择 MP4 → 校验（大小大于0且不超过100MB，时长大于0且不超过60秒）→ 演示指标或导入对应视频的真实姿态 JSON → 查看来源、依据与置信度 → AI 训练建议（可选）→ 用户确认 → 本地保存与恢复。
 
-姿态测评能力计划参考开源项目 ShuttlePoseReview、badminton_training 等，后续接入视频上传和姿态分析服务。测评结果仅用于训练与匹配参考，不作为医疗或专业运动诊断。
+当前代码不直接运行视频姿态模型。没有真实姿态数据时的68/64/62分是固定演示指标（source=demo、置信度0），不是从视频计算出的结论，不更新能力标签。AI 不可用仍可确认保存演示报告、查看规则建议；AI 正在生成时需等待结果。真实姿态结果也只是训练参考，不作医疗或专业生物力学诊断。
 
-## 技术栈
+未确认不存报告，重复确认不重复创建历史，临时视频路径不长期保存。缓存按本地演示账号隔离；云端按真实微信 OPENID 隔离。清空本地缓存不删除云端记录。旧版缓存键保留但不自动转换为新版“已确认”数据，避免把旧演示报告误当成可靠结果。
 
-- 微信小程序原生框架
-- 微信开发者工具 `2.01.2510290`
-- JavaScript、WXML、WXSS
-- 微信云开发云函数：`cloudfunctions/generateTrainingPlan`
-- 可选开源分析适配：ShuttlePoseReview 结构化 JSON
+## 微信云开发与 AI
 
-## 本地运行
+环境 ID 填入 `utils/config.js`。模型密钥只在 `generateTrainingPlan` 云函数的环境变量中填写，不能写到前端、Git、报告或聊天。曾公开的密钥请撤销换新。
 
-1. 打开微信开发者工具。
-2. 选择“导入项目”。
-3. 选择本仓库根目录。
-4. 使用测试号或自己的小程序 AppID 编译运行。
-5. 如需启用 AI，在微信开发者工具“云开发”中部署 `cloudfunctions/generateTrainingPlan`，并按 `docs/wechat-ai-integration.md` 配置云函数环境变量。
+七个云函数：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。配置步骤、数据库规则和截图清单见 [微信配置说明](docs/wechat-setup.md)。
 
-可用 `node scripts/exp4_static_checks.js` 检查视频校验和测评结构，使用 `node scripts/ai_integration_check.js` 检查微信云开发 AI 接入是否完整。
+代码已提供百炼/通义千问与火山方舟/豆包兼容接口；消费版聊天账号不等于 API 权限。免费额度、套餐与费用以控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
 
-项目内 `project.config.json` 使用 `touristappid`，仅用于本地学习和演示；发布前必须替换为自己的 AppID。
+## 验证
 
-## 目录结构
-
-```text
-BadmintonFriendApp/
-├── app.js                 # 小程序入口
-├── app.json               # 页面和窗口配置
-├── app.wxss               # 全局样式
-├── pages/
-│   ├── index/             # 寻友
-│   ├── chat/              # 本地演示聊天
-│   ├── assessment/        # 视频自测闭环
-│   ├── profile/           # 我的资料
-│   └── matches/           # 后续约球活动
-├── cloudfunctions/
-│   └── generateTrainingPlan/ # 微信云开发 AI 训练计划函数
-├── project.config.json    # 微信开发者工具项目配置
-└── project.private.config.json # 本地私有配置，不提交
+```powershell
+npm run check
+npm test
+npm run check:wechat
+npm run check:baseline
 ```
 
-## Git 规范
+本地测试使用模拟 wx/数据库/模型响应；官方 WXML/WXSS 编译器验证模板与样式，不等于真实模拟器或云端 AI 成功。最新结果见 [复测矩阵](docs/migration-test-matrix.md) 和 [实际输出](docs/validation-evidence-2026-10-11.txt)。
 
-默认分支为 `main`。提交信息采用 `类型: 简短说明` 格式，例如：
+## 课程和历史
 
-```text
-feat: 添加自我测评页面
-docs: 完善项目说明
-fix: 修复标签显示问题
-```
-
-## 许可证
-
-本项目采用 [MIT License](LICENSE)。
+- 软件应用开发：只使用本目录的原生微信项目。
+- 移动应用开发：`C:\Users\卢贵余\Desktop\移动应用开发\BadmintonFriendApp-UniApp` 保持原状。
+- 本次迁移源为同课程 `badmintonfriend-uni` 中已迁移的原生源码（796ff0f），不复制旧 uni-app 归档或构建产物；之后请在当前项目继续修改。
+- 覆盖前提交5ae11b1、实验标签 exp4-v0.1-runnable / exp4-v0.2-tested 均保留。旧PDF和旧截图未随本次覆盖更新，不能当成本次原生版实操证据。
+- 保留原远程仓库地址，不自动推送。项目采用 [MIT License](LICENSE)。

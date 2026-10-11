@@ -32,9 +32,10 @@ run("超时视频被拒绝", () => {
   assert.equal(result.code, "duration")
 })
 
-run("规则降级结果满足边界", () => {
+run("演示结果明确来源并满足边界", () => {
   const report = createFallbackAnalysis({ name: "a.mp4", size: 1, duration: 1 }, "测试失败")
-  assert.equal(report.source, "rule-fallback")
+  assert.equal(report.source, "demo")
+  assert.equal(report.confidence, 0)
   report.scores.forEach(item => assert.ok(item.value >= 0 && item.value <= 100))
   assert.ok(report.confidence >= 0 && report.confidence <= 1)
   assert.ok(report.limitations.length >= 2)

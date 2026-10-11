@@ -1,0 +1,1 @@
+.banner { height: 200rpx; margin: 0 24rpx 22rpx; }.banner-card { height: 156rpx; box-sizing: border-box; padding: 28rpx; background: #e9f8ef; border-radius: 14rpx; }.banner-title { display: block; color: #158b4e; font-size: 30rpx; font-weight: 600; }.banner-description { display: block; margin-top: 14rpx; color: #607067; font-size: 24rpx; }
