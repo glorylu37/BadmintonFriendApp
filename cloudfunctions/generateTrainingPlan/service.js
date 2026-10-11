@@ -1,6 +1,10 @@
 const https = require('node:https')
 const { validPlan } = require('./training-plan')
 const HOSTS = ['dashscope.aliyuncs.com', 'dashscope-intl.aliyuncs.com', 'ark.cn-beijing.volces.com']
+const MAAS_HOST = /^(?:[a-z0-9-]+\.)+maas\.aliyuncs\.com$/i
+function isAllowedHost(hostname) {
+  return HOSTS.includes(hostname) || MAAS_HOST.test(hostname)
+}
 function settingsFromEnv(env = process.env) {
   const provider = env.AI_PROVIDER || 'qwen'
   return { provider, baseUrl: (env.AI_BASE_URL || (provider === 'ark' ? 'https://ark.cn-beijing.volces.com/api/v3' : 'https://dashscope.aliyuncs.com/compatible-mode/v1')).replace(/\/$/, ''), apiKey: env.AI_API_KEY || '', model: env.AI_MODEL || '' }
@@ -21,7 +25,7 @@ function parseJson(content) {
 }
 function requestJson(url, body, apiKey) {
   const target = new URL(url)
-  if (target.protocol !== 'https:' || !HOSTS.includes(target.hostname) || target.port && target.port !== '443' || target.username || target.password) return Promise.reject(new Error('invalid-ai-endpoint'))
+  if (target.protocol !== 'https:' || !isAllowedHost(target.hostname) || target.port && target.port !== '443' || target.username || target.password) return Promise.reject(new Error('invalid-ai-endpoint'))
   return new Promise((resolve, reject) => {
     const request = https.request(target, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, timeout: 25000 }, response => {
       let raw = ''
@@ -54,4 +58,4 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
     return { ok: false, code: 'ai-request-failed', message: 'AI 服务暂不可用，请使用规则建议。' }
   }
 }
-module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, requestJson }
+module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, requestJson, isAllowedHost }

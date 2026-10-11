@@ -9,7 +9,7 @@ const mp = path.join(root, project.miniprogramRoot || './')
 const { validateVideo } = require(path.join(mp, 'utils/validation'))
 const { createFallbackAnalysis, normalizeShuttlePoseReview } = require(path.join(mp, 'utils/analysis-adapter'))
 const { validPlan } = require(path.join(mp, 'utils/training-plan'))
-const { generate, compactReport, requestJson } = require('../cloudfunctions/generateTrainingPlan/service')
+const { generate, compactReport, requestJson, isAllowedHost } = require('../cloudfunctions/generateTrainingPlan/service')
 const clone = value => JSON.parse(JSON.stringify(value))
 const file = { tempFilePath: 'wxfile://training.mp4', size: 1024 * 1024, duration: 15 }
 const meta = validateVideo(file).meta
@@ -106,6 +106,8 @@ test('TC09 模型服务函数仅传结构化指标、低置信度强制警告（
 test('TC10 不允许将密钥发送到非白名单或HTTP地址', async () => {
   await assert.rejects(requestJson('https://example.invalid/chat/completions', {}, 'test-only'), /invalid-ai-endpoint/)
   await assert.rejects(requestJson('http://dashscope.aliyuncs.com/chat/completions', {}, 'test-only'), /invalid-ai-endpoint/)
+  assert.equal(isAllowedHost('ws-example.cn-beijing.maas.aliyuncs.com'), true)
+  assert.equal(isAllowedHost('example.invalid'), false)
 })
 test('TC11 未确认结果不能缓存；重复保存按ID去重并去除视频路径', () => {
   const h = harness(), report = createFallbackAnalysis(meta)
