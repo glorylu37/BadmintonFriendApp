@@ -19,11 +19,11 @@
 
 ## 微信云开发与 AI
 
-环境 ID 填入 `utils/config.js`。当前训练计划使用 `generateTrainingPlan` 云函数调用外部 OpenAI 兼容接口（已按 zrocode GPT Responses API 适配）；地址、模型和 API Key 只放云函数环境变量，不能写到前端、Git、报告或聊天。云开发 **AI → 第三方模型** 不是必需入口，也不需要为本方案升级标准版。曾公开的密钥请撤销换新。
+环境 ID 填入 `utils/config.js`。当前训练计划使用 `generateTrainingPlan` 云函数调用 zrocode 外部 OpenAI 兼容接口（中午版本的 Chat Completions 架构）；地址、模型和 API Key 只放云函数环境变量，不能写到前端、Git、报告或聊天。不要进入云开发的内置 AI 入口，本方案不需要标准版套餐。曾公开的密钥请撤销换新。
 
 七个云函数：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。配置步骤、数据库规则和截图清单见 [微信配置说明](docs/wechat-setup.md)。
 
-代码当前只使用 zrocode 中转站的 GPT Responses API；其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
+代码当前只使用 zrocode 中转站；默认请求 `/v1/chat/completions`，必要时可通过 `AI_API_MODE=responses` 切换端点。其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
 
 ## 验证
 

@@ -7,8 +7,8 @@ function isAllowedHost(hostname, configuredHost = '') {
   return String(hostname || '').toLowerCase() === ZROCODE_HOST && (!configuredHost || String(configuredHost).toLowerCase() === ZROCODE_HOST)
 }
 function settingsFromEnv(env = process.env) {
-  // 本项目唯一的 AI 提供方是 zrocode，固定使用 Responses API。
-  // 地址、模型和密钥只从云函数环境变量读取。
+  // 中午版本的外部 OpenAI 兼容架构：云函数通过 HTTPS 调用 zrocode。
+  // 只允许 zrocode；默认使用兼容性更好的 Chat Completions，必要时可改为 responses。
   let baseUrl = ZROCODE_BASE_URL
   try {
     const candidate = new URL(String(env.AI_BASE_URL || ZROCODE_BASE_URL).replace(/\/$/, ''))
@@ -16,25 +16,34 @@ function settingsFromEnv(env = process.env) {
   } catch (error) {}
   return {
     provider: 'zrocode',
-    mode: 'responses',
+    mode: String(env.AI_API_MODE || 'chat').toLowerCase() === 'responses' ? 'responses' : 'chat',
     baseUrl,
     apiKey: env.AI_API_KEY || '',
     model: env.AI_MODEL || ''
   }
 }
-function completionEndpoint(baseUrl) {
+function completionEndpoint(baseUrl, mode = 'chat') {
   const trimmed = String(baseUrl || '').replace(/\/$/, '')
-  if (/\/responses$/i.test(trimmed)) return trimmed
-  return `${trimmed}/responses`
+  if (/\/(?:chat\/completions|responses)$/i.test(trimmed)) return trimmed
+  return `${trimmed}/${mode === 'responses' ? 'responses' : 'chat/completions'}`
 }
 function requestBody(report, settings) {
   const system = '仅输出符合约定的 JSON；给出安全的训练参考，不作诊断。'
+  if (settings.mode === 'responses') {
+    return {
+      model: settings.model,
+      instructions: system,
+      input: promptFor(report),
+      max_output_tokens: 2200,
+      text: { format: { type: 'json_object' } }
+    }
+  }
   return {
     model: settings.model,
-    instructions: system,
-    input: promptFor(report),
-    max_output_tokens: 2200,
-    text: { format: { type: 'json_object' } }
+    temperature: 0.2,
+    max_tokens: 2200,
+    response_format: { type: 'json_object' },
+    messages: [{ role: 'system', content: system }, { role: 'user', content: promptFor(report) }]
   }
 }
 function responseText(payload) {
@@ -44,7 +53,11 @@ function responseText(payload) {
     return payload.output.flatMap(item => Array.isArray(item && item.content) ? item.content : [])
       .map(item => item && (item.text || item.output_text) || '').filter(Boolean).join('')
   }
-  return ''
+  const message = payload.choices && payload.choices[0] && payload.choices[0].message
+  if (!message) return ''
+  if (typeof message.content === 'string') return message.content
+  if (Array.isArray(message.content)) return message.content.map(item => item && item.text || '').join('')
+  return message.reasoning_content || ''
 }
 function compactReport(report) {
   if (!report || !Array.isArray(report.scores) || report.scores.length !== 3 || !Number.isFinite(report.confidence) || report.confidence < 0 || report.confidence > 1) throw new Error('invalid-report')
@@ -110,7 +123,7 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
     const body = requestBody(safeReport, settings)
     let configuredHost = ''
     try { configuredHost = new URL(settings.baseUrl).hostname } catch (error) { return { ok: false, code: 'invalid-ai-endpoint', message: 'AI Base URL 不受支持，请检查完整地址。' } }
-    const payload = await transport(completionEndpoint(settings.baseUrl), body, settings.apiKey, { allowedHost: configuredHost })
+    const payload = await transport(completionEndpoint(settings.baseUrl, settings.mode), body, settings.apiKey, { allowedHost: configuredHost })
     const plan = parseJson(responseText(payload))
     if (!validPlan(plan)) return { ok: false, code: 'ai-invalid-response', message: 'AI 返回结构不完整，请重试。' }
     if (safeReport.confidence < 0.65 || safeReport.source === 'demo') {
