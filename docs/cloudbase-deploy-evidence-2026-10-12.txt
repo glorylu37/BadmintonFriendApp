@@ -28,3 +28,8 @@ generateTrainingPlan  Active  Nodejs16.13  timeout=60
 执行：cli cloud functions deploy --env cloud1-d8g337xqf29215ff4 --paths C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp\cloudfunctions\generateTrainingPlan --project C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp --remote-npm-install
 结果：generateTrainingPlan success=true，filesCount=6，packSize=22.8 KB。
 实现约束：恢复中午版本的外部 HTTPS 架构，默认请求 https://zrocode.cc/v1/chat/completions；可用 AI_API_MODE=responses 切换端点。云开发内置 AI 不参与调用，不需要标准版套餐。API Key、AI_MODEL 仍需在云函数环境变量中配置，未写入此文件。
+
+再次部署记录：
+提交：111576a refactor: restore relay chat architecture
+结果：generateTrainingPlan success=true，filesCount=6，packSize=23.0 KB。
+本地验证：29 个 Node 测试通过；原生检查和微信 WXML/WXSS 编译通过。
