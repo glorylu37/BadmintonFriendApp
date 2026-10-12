@@ -118,6 +118,7 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
   let safeReport
   try { safeReport = compactReport(report) } catch (error) { return { ok: false, code: 'invalid-report', message: '测评指标不合法。' } }
   if (settings.provider !== 'zrocode') return { ok: false, code: 'ai-provider-not-supported', message: '当前仅支持 zrocode 中转站。' }
+  console.info('[羽友][ai] request-start', settings.mode, settings.model ? 'model-configured' : 'model-missing', settings.apiKey ? 'key-configured' : 'key-missing')
   if (!settings.model || !settings.apiKey || !settings.baseUrl) return { ok: false, code: 'ai-not-configured', message: '请在 generateTrainingPlan 云函数配置 AI_BASE_URL、AI_API_KEY 与 AI_MODEL。' }
   try {
     const body = requestBody(safeReport, settings)
@@ -130,6 +131,7 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
       plan.summary = `低置信度或演示指标：未验证视频动作。${plan.summary.slice(0, 1900)}`
       plan.safety = `请重拍清晰视频或补充真实姿态数据，仅作训练参考。${plan.safety.slice(0, 1900)}`
     }
+    console.info('[羽友][ai] request-success', settings.mode)
     return { ok: true, provider: settings.provider, model: settings.model, plan: { ...plan, generatedAt: new Date().toISOString() } }
   } catch (error) {
     // 不记录异常对象/请求头，避免 API Key 出现在云端日志。
