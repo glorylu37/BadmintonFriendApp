@@ -27,6 +27,25 @@ function completionEndpoint(baseUrl, mode = 'chat') {
   if (/\/(?:chat\/completions|responses)$/i.test(trimmed)) return trimmed
   return `${trimmed}/${mode === 'responses' ? 'responses' : 'chat/completions'}`
 }
+function modelsEndpoint(baseUrl) {
+  const trimmed = String(baseUrl || '').replace(/\/$/, '')
+  if (/\/models$/i.test(trimmed)) return trimmed
+  return `${trimmed}/models`
+}
+function isAutoModel(model) {
+  return /^(auto|automatic|discover)$/i.test(String(model || '').trim())
+}
+function modelIds(payload) {
+  if (!payload || typeof payload !== 'object') return []
+  const list = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.models) ? payload.models : []
+  return list.map(item => typeof item === 'string' ? item : item && (item.id || item.name || item.model))
+    .map(item => String(item || '').trim()).filter(Boolean)
+}
+function chooseModel(payload) {
+  const ids = modelIds(payload)
+  const textModels = ids.filter(id => !/(embedding|rerank|moderation|whisper|tts|speech|audio|image|dall[-_. ]?e|realtime)/i.test(id))
+  return textModels[0] || ids[0] || ''
+}
 function requestBody(report, settings) {
   const system = '仅输出符合约定的 JSON；给出安全的训练参考，不作诊断。'
   if (settings.mode === 'responses') {
@@ -77,8 +96,15 @@ function requestJson(url, body, apiKey, options = {}) {
   let target
   try { target = new URL(url) } catch (error) { return Promise.reject(new Error('invalid-ai-endpoint')) }
   if (target.protocol !== 'https:' || !isAllowedHost(target.hostname, options.allowedHost) || target.port && target.port !== '443' || target.username || target.password) return Promise.reject(new Error('invalid-ai-endpoint'))
+  const configuredTimeout = Number(process.env.AI_TIMEOUT_MS)
+  const timeoutMs = Number.isFinite(configuredTimeout)
+    ? Math.min(Math.max(configuredTimeout, 5000), 50000)
+    : 45000
+  const method = String(options.method || 'POST').toUpperCase()
+  const headers = { Authorization: `Bearer ${apiKey}` }
+  if (method !== 'GET') headers['Content-Type'] = 'application/json'
   return new Promise((resolve, reject) => {
-    const request = https.request(target, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, timeout: 25000 }, response => {
+    const request = https.request(target, { method, headers, timeout: Number.isFinite(options.timeoutMs) ? options.timeoutMs : timeoutMs }, response => {
       let raw = ''
       response.setEncoding('utf8')
       response.on('error', reject)
@@ -87,7 +113,8 @@ function requestJson(url, body, apiKey, options = {}) {
     })
     request.on('error', reject)
     request.on('timeout', () => request.destroy(new Error('ai-timeout')))
-    request.end(JSON.stringify(body))
+    if (method === 'GET' || typeof body === 'undefined') request.end()
+    else request.end(JSON.stringify(body))
   })
 }
 function safeAiFailureCode(error) {
@@ -109,6 +136,7 @@ function safeAiFailureMessage(code) {
     'ai-timeout': 'AI 请求超时，请稍后重试。',
     'ai-invalid-json': 'AI 返回格式异常，请重试。',
     'ai-response-too-large': 'AI 返回内容过大，请重试。',
+    'ai-model-not-found': '中转站没有返回可用的对话模型，请检查模型列表接口。',
     'invalid-ai-endpoint': 'AI Base URL 不受支持，请检查完整地址。',
     'ai-network-error': 'AI 网络请求失败，请检查 Base URL 和云函数网络。'
   }
@@ -119,11 +147,20 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
   try { safeReport = compactReport(report) } catch (error) { return { ok: false, code: 'invalid-report', message: '测评指标不合法。' } }
   if (settings.provider !== 'zrocode') return { ok: false, code: 'ai-provider-not-supported', message: '当前仅支持 zrocode 中转站。' }
   console.info('[羽友][ai] request-start', settings.mode, settings.model ? 'model-configured' : 'model-missing', settings.apiKey ? 'key-configured' : 'key-missing')
-  if (!settings.model || !settings.apiKey || !settings.baseUrl) return { ok: false, code: 'ai-not-configured', message: '请在 generateTrainingPlan 云函数配置 AI_BASE_URL、AI_API_KEY 与 AI_MODEL。' }
+  if (!settings.model || !settings.apiKey || !settings.baseUrl) return { ok: false, code: 'ai-not-configured', message: '请在 generateTrainingPlan 云函数配置 AI_BASE_URL、AI_API_KEY 与 AI_MODEL。AI_MODEL 可填写 auto 自动发现。' }
   try {
-    const body = requestBody(safeReport, settings)
     let configuredHost = ''
     try { configuredHost = new URL(settings.baseUrl).hostname } catch (error) { return { ok: false, code: 'invalid-ai-endpoint', message: 'AI Base URL 不受支持，请检查完整地址。' } }
+    let model = String(settings.model).trim()
+    if (isAutoModel(model)) {
+      console.info('[羽友][ai] model-discovery-start')
+      const available = await transport(modelsEndpoint(settings.baseUrl), undefined, settings.apiKey, { allowedHost: configuredHost, method: 'GET', timeoutMs: 10000 })
+      model = chooseModel(available)
+      if (!model) return { ok: false, code: 'ai-model-not-found', message: safeAiFailureMessage('ai-model-not-found') }
+      console.info('[羽友][ai] model-discovery-success')
+    }
+    const activeSettings = { ...settings, model }
+    const body = requestBody(safeReport, activeSettings)
     const payload = await transport(completionEndpoint(settings.baseUrl, settings.mode), body, settings.apiKey, { allowedHost: configuredHost })
     const plan = parseJson(responseText(payload))
     if (!validPlan(plan)) return { ok: false, code: 'ai-invalid-response', message: 'AI 返回结构不完整，请重试。' }
@@ -132,7 +169,7 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
       plan.safety = `请重拍清晰视频或补充真实姿态数据，仅作训练参考。${plan.safety.slice(0, 1900)}`
     }
     console.info('[羽友][ai] request-success', settings.mode)
-    return { ok: true, provider: settings.provider, model: settings.model, plan: { ...plan, generatedAt: new Date().toISOString() } }
+    return { ok: true, provider: settings.provider, model, plan: { ...plan, generatedAt: new Date().toISOString() } }
   } catch (error) {
     // 不记录异常对象/请求头，避免 API Key 出现在云端日志。
     const code = safeAiFailureCode(error)
@@ -140,4 +177,4 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
     return { ok: false, code, message: safeAiFailureMessage(code) }
   }
 }
-module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, completionEndpoint, requestBody, responseText, requestJson, isAllowedHost, safeAiFailureCode }
+module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, completionEndpoint, modelsEndpoint, isAutoModel, modelIds, chooseModel, requestBody, responseText, requestJson, isAllowedHost, safeAiFailureCode }

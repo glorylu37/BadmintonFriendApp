@@ -22,7 +22,7 @@
 3. 数据库创建 users、banners、assessments 三个集合。每个集合填写 `docs/database-rules.json` 的自定义安全规则：禁止客户端直接读写，只通过验证身份的云函数访问。
 4. 可导入 `docs/banner-seed.json` 到 banners；users 和 assessments 分别由同步资料、确认保存报告初始化。
 5. 右键 cloudfunctions/ 内七个函数，逐个“上传并部署：云端安装依赖”：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。
-6. 确认 AI 函数执行超时为60秒；外部 HTTPS 请求25秒超时。当前方案通过云函数访问 OpenAI 兼容接口，不依赖云开发 AI 套餐。
+6. 确认 AI 函数执行超时为60秒；当前代码给外部 HTTPS 请求45秒超时（可在云函数环境变量中用 `AI_TIMEOUT_MS` 调整，范围5000—50000毫秒）。当前方案通过云函数访问 OpenAI 兼容接口，不依赖云开发 AI 套餐。
 
 后端只信任 cloud.getWXContext().OPENID，不信任前端传入的身份/角色。admin/admin123 仅是本地演示入口；真实云端管理员需要环境拥有者在 users 集合中给真实微信用户设置 role=admin，syncUser 不接受前端提升角色。
 
@@ -35,11 +35,11 @@
 ```text
 AI_BASE_URL=https://zrocode.cc/v1
 AI_API_KEY=<zrocode 控制台生成的密钥>
-AI_MODEL=<zrocode 控制台显示的模型ID>
+AI_MODEL=auto
 AI_API_MODE=chat
 ```
 
-当前版本恢复中午的外部 OpenAI 兼容架构，默认请求 `https://zrocode.cc/v1/chat/completions`。如果 zrocode 控制台给出的模型只支持 Responses API，把 `AI_API_MODE` 改为 `responses`，程序会请求 `/v1/responses`。`AI_PROVIDER` 不需要配置，程序固定显示 zrocode。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
+当前版本恢复中午的外部 OpenAI 兼容架构。`AI_MODEL=auto` 时，云函数先用密钥请求 `https://zrocode.cc/v1/models`，自动选择第一个非 embedding、非语音/图片模型，再请求 `https://zrocode.cc/v1/chat/completions`，不需要手动查看模型 ID。如果 zrocode 控制台给出的模型只支持 Responses API，把 `AI_API_MODE` 改为 `responses`，程序会请求 `/v1/responses`。`AI_PROVIDER` 不需要配置，程序固定显示 zrocode。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
 
 当前已确认 `https://zrocode.cc/v1/chat/completions` 和 `/v1/responses` 在未带密钥时均返回鉴权提示，说明两个路由可达；没有 Key 时不能验证模型权限。模型 ID 必须使用 zrocode 控制台的准确值，不要自行猜测。曾在聊天里发送过的密钥应撤销换新，不再发送密钥截图。
 

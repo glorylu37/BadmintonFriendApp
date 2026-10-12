@@ -23,7 +23,7 @@
 
 七个云函数：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。配置步骤、数据库规则和截图清单见 [微信配置说明](docs/wechat-setup.md)。
 
-代码当前只使用 zrocode 中转站；默认请求 `/v1/chat/completions`，必要时可通过 `AI_API_MODE=responses` 切换端点。其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
+代码当前只使用 zrocode 中转站；`AI_MODEL=auto` 时会先请求 `/v1/models` 自动选择可用文本模型，再请求 `/v1/chat/completions`，无需手动查看模型 ID；必要时可通过 `AI_API_MODE=responses` 切换端点。其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
 
 ## 验证
 

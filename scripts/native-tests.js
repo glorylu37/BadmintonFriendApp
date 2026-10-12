@@ -9,7 +9,7 @@ const mp = path.join(root, project.miniprogramRoot || './')
 const { validateVideo } = require(path.join(mp, 'utils/validation'))
 const { createFallbackAnalysis, normalizeShuttlePoseReview } = require(path.join(mp, 'utils/analysis-adapter'))
 const { validPlan } = require(path.join(mp, 'utils/training-plan'))
-const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode, settingsFromEnv, completionEndpoint, responseText } = require('../cloudfunctions/generateTrainingPlan/service')
+const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode, settingsFromEnv, completionEndpoint, modelsEndpoint, isAutoModel, chooseModel, responseText } = require('../cloudfunctions/generateTrainingPlan/service')
 const clone = value => JSON.parse(JSON.stringify(value))
 const file = { tempFilePath: 'wxfile://training.mp4', size: 1024 * 1024, duration: 15 }
 const meta = validateVideo(file).meta
@@ -91,6 +91,22 @@ test('TC07C 环境配置归一到 zrocode Chat Completions 架构', () => {
   const config = settingsFromEnv({ AI_PROVIDER: 'anything', AI_BASE_URL: '', AI_API_KEY: 'test-only', AI_MODEL: 'relay-model' })
   assert.equal(config.provider, 'zrocode'); assert.equal(config.mode, 'chat'); assert.equal(config.baseUrl, 'https://zrocode.cc/v1')
   assert.equal(settingsFromEnv({ AI_API_MODE: 'responses' }).mode, 'responses')
+})
+test('TC07D 自动发现中转站模型 ID', async () => {
+  assert.equal(modelsEndpoint('https://zrocode.cc/v1'), 'https://zrocode.cc/v1/models')
+  assert.equal(isAutoModel('auto'), true)
+  assert.equal(chooseModel({ data: [{ id: 'text-embedding-3-small' }, { id: 'gpt-test' }] }), 'gpt-test')
+  let calls = []
+  const result = await generate(createFallbackAnalysis(meta), { provider: 'zrocode', mode: 'chat', baseUrl: 'https://zrocode.cc/v1', model: 'auto', apiKey: 'test-only' }, async (url, body, key, options) => {
+    calls.push({ url, body, options })
+    if (options.method === 'GET') return { data: [{ id: 'gpt-auto-test' }] }
+    assert.equal(body.model, 'gpt-auto-test')
+    return response(JSON.stringify(plan))
+  })
+  assert.equal(result.ok, true)
+  assert.equal(result.model, 'gpt-auto-test')
+  assert.equal(calls[0].url, 'https://zrocode.cc/v1/models')
+  assert.equal(calls[1].url, 'https://zrocode.cc/v1/chat/completions')
 })
 test('TC07A zrocode Chat Completions返回训练计划且仅发送结构化指标', async () => {
   const config = { provider: 'zrocode', mode: 'chat', baseUrl: 'https://zrocode.cc/v1', model: 'relay-model', apiKey: 'test-only' }
