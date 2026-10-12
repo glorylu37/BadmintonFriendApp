@@ -79,7 +79,13 @@ Page({
       if (!current()) return
       const code = error.code || 'ai-request-failed'
       const unconfigured = code === 'cloud-not-configured' || code === 'ai-not-configured'
-      this.setData({ aiStatus: 'unavailable', aiStatusLabel: unconfigured ? '未配置 AI' : 'AI 暂不可用', aiMessage: unconfigured ? '请配置微信云环境并部署 AI 云函数；规则建议仍可使用。' : 'AI 调用失败或返回结构异常，可重试；规则建议仍可使用。', result: decorateReport({ ...this.data.result, trainingPlan: null, aiStatus: 'unavailable' }) })
+      const loginRequired = code === 'unauthenticated' || code === 'wechat-login-failed'
+      const message = unconfigured
+        ? '请配置微信云环境并部署 AI 云函数；规则建议仍可使用。'
+        : loginRequired
+          ? '当前没有微信登录身份，请在开发者工具登录微信后重新编译。'
+          : (error.message || 'AI 调用失败或返回结构异常，可重试；规则建议仍可使用。')
+      this.setData({ aiStatus: 'unavailable', aiStatusLabel: unconfigured ? '未配置 AI' : 'AI 暂不可用', aiMessage: message, result: decorateReport({ ...this.data.result, trainingPlan: null, aiStatus: 'unavailable' }) })
       console.warn('[羽友][assessment] ai-fallback', code)
     })
   },
