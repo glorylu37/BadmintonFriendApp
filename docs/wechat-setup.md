@@ -22,13 +22,26 @@
 3. 数据库创建 users、banners、assessments 三个集合。每个集合填写 `docs/database-rules.json` 的自定义安全规则：禁止客户端直接读写，只通过验证身份的云函数访问。
 4. 可导入 `docs/banner-seed.json` 到 banners；users 和 assessments 分别由同步资料、确认保存报告初始化。
 5. 右键 cloudfunctions/ 内七个函数，逐个“上传并部署：云端安装依赖”：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。
-6. 确認 AI 函数执行超时为60秒；内部 HTTPS 请求25秒超时。
+6. 确認 AI 函数执行超时为60秒；外部 HTTPS 请求25秒超时。内置 AI 由云开发服务完成，不需要配置外部 API Key。
 
 后端只信任 cloud.getWXContext().OPENID，不信任前端传入的身份/角色。admin/admin123 仅是本地演示入口；真实云端管理员需要环境拥有者在 users 集合中给真实微信用户设置 role=admin，syncUser 不接受前端提升角色。
 
 不同演示账号本地缓存隔离；同一个真实微信账号切换演示角色不会变成另一个真实云端用户。
 
-## 三：模型环境变量
+## 三：云开发内置 AI（推荐）
+
+在云开发控制台进入 **AI → 生文模型**，开启一个可用的文本模型并记下控制台显示的模型 ID。然后在 `generateTrainingPlan` 云函数的环境变量中填写：
+
+```text
+AI_PROVIDER=cloudbase
+AI_MODEL=<控制台中已开启的准确模型ID>
+```
+
+不要填写或上传 API Key。云函数已使用 `wx-server-sdk` 的 `cloud.ai()` 调用内置模型；部署时必须选择“上传并部署：云端安装依赖”。如果控制台模型 ID 不是 `hy3`，请以控制台值为准。
+
+云开发 AI 仍依赖准确的环境 ID、当前小程序 AppID/账号权限和已开通的 AI 模型。`INVALID_ENV` 需要先修正 `utils/config.js`，切换 AI 入口不能绕过环境校验。
+
+## 四：外部模型兼容配置（可选）
 
 在微信云开发的 **generateTrainingPlan 云函数配置**中填写，不在微信公众平台 AppID/AppSecret 中填写，也不填前端：
 
@@ -52,7 +65,7 @@ AI_MODEL=<方舟中可调用的模型或推理接入点ID>
 
 实际验证：自测 → 生成中 → 已生成 → 展示训练项目、步骤、休息、周计划和建议依据 → 确认保存 → 中心历史显示训练摘要。缺环境、缺密钥、权限错误、超时、额度耗尽、非法 JSON 均显示明确降级信息，不冒充 AI 成功。
 
-## 四：视频事实与范围
+## 五：视频事实与范围
 
 选视频只校验输入，不会直接提取姿态。演示分数为固定68/64/62、置信度0；不能写成从视频检测出了具体缺陷。
 
@@ -60,7 +73,7 @@ AI_MODEL=<方舟中可调用的模型或推理接入点ID>
 
 AI 只接收结构化指标、依据、来源、置信度和限制，不接收原视频或临时路径。只有可靠非演示结果且置信度至少0.65，用户确认后才更新能力标签。仅作训练参考，不代表真实球速、力量、3D生物力学或医疗诊断。
 
-## 五：截图与日志
+## 六：截图与日志
 
 待实拍：
 S01 原项目路径与编译后的登录/首页；S02 无效输入反馈；

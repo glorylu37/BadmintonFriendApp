@@ -9,7 +9,7 @@ const mp = path.join(root, project.miniprogramRoot || './')
 const { validateVideo } = require(path.join(mp, 'utils/validation'))
 const { createFallbackAnalysis, normalizeShuttlePoseReview } = require(path.join(mp, 'utils/analysis-adapter'))
 const { validPlan } = require(path.join(mp, 'utils/training-plan'))
-const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode } = require('../cloudfunctions/generateTrainingPlan/service')
+const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode, settingsFromEnv } = require('../cloudfunctions/generateTrainingPlan/service')
 const clone = value => JSON.parse(JSON.stringify(value))
 const file = { tempFilePath: 'wxfile://training.mp4', size: 1024 * 1024, duration: 15 }
 const meta = validateVideo(file).meta
@@ -86,6 +86,12 @@ test('TC07 云函数未配置密钥时不发送网络请求', async () => {
   let sent = false
   const result = await generate(createFallbackAnalysis(meta), { apiKey: '', model: '' }, async () => { sent = true })
   assert.equal(result.code, 'ai-not-configured'); assert.equal(sent, false)
+})
+test('TC07A 云开发内置AI不依赖第三方API Key并返回训练计划', async () => {
+  const cloud = { ai: () => ({ createModel: () => ({ generateText: async request => { assert.equal(request.model, 'hy3'); assert.equal(request.messages.length, 2); return { text: JSON.stringify(plan) } } }) }) }
+  const result = await generate(createFallbackAnalysis(meta), { provider: 'cloudbase', model: 'hy3', apiKey: '' }, null, cloud)
+  assert.equal(result.ok, true); assert.equal(result.provider, 'cloudbase'); assert.match(result.plan.summary, /未验证/)
+  assert.equal(settingsFromEnv({}).provider, 'cloudbase')
 })
 test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', async () => {
   const config = { apiKey: 'test-only', model: 'test', provider: 'qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }
