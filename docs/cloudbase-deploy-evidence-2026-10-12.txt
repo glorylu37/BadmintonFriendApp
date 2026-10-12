@@ -33,3 +33,8 @@ generateTrainingPlan  Active  Nodejs16.13  timeout=60
 提交：111576a refactor: restore relay chat architecture
 结果：generateTrainingPlan success=true，filesCount=6，packSize=23.0 KB。
 本地验证：29 个 Node 测试通过；原生检查和微信 WXML/WXSS 编译通过。
+
+诊断日志部署：
+提交：ad48fa3 feat: expose safe AI diagnostics
+结果：generateTrainingPlan success=true，filesCount=6，packSize=23.1 KB。
+云函数仅记录 mode、模型/密钥是否配置和安全错误码，不记录 API Key 或请求内容；页面会显示错误码便于排查。
