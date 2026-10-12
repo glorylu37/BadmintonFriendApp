@@ -90,6 +90,7 @@ test('TC07 云函数未配置密钥时不发送网络请求', async () => {
 test('TC07C 环境配置固定归一到 zrocode Responses API', () => {
   const config = settingsFromEnv({ AI_PROVIDER: 'qwen', AI_BASE_URL: '', AI_API_KEY: 'test-only', AI_MODEL: 'gpt-5.6-sol', AI_API_MODE: 'chat' })
   assert.equal(config.provider, 'zrocode'); assert.equal(config.mode, 'responses'); assert.equal(config.baseUrl, 'https://zrocode.cc/v1')
+  assert.equal(settingsFromEnv({ AI_BASE_URL: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }).baseUrl, 'https://zrocode.cc/v1')
 })
 test('TC07A zrocode GPT Responses API返回训练计划且仅发送结构化指标', async () => {
   const config = { provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1', model: 'gpt-5.6-sol', apiKey: 'test-only' }

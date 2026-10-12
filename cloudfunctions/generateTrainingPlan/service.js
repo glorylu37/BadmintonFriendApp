@@ -9,10 +9,15 @@ function isAllowedHost(hostname, configuredHost = '') {
 function settingsFromEnv(env = process.env) {
   // 本项目唯一的 AI 提供方是 zrocode，固定使用 Responses API。
   // 地址、模型和密钥只从云函数环境变量读取。
+  let baseUrl = ZROCODE_BASE_URL
+  try {
+    const candidate = new URL(String(env.AI_BASE_URL || ZROCODE_BASE_URL).replace(/\/$/, ''))
+    if (candidate.protocol === 'https:' && candidate.hostname.toLowerCase() === ZROCODE_HOST && (!candidate.port || candidate.port === '443')) baseUrl = candidate.toString().replace(/\/$/, '')
+  } catch (error) {}
   return {
     provider: 'zrocode',
     mode: 'responses',
-    baseUrl: (env.AI_BASE_URL || ZROCODE_BASE_URL).replace(/\/$/, ''),
+    baseUrl,
     apiKey: env.AI_API_KEY || '',
     model: env.AI_MODEL || ''
   }
