@@ -24,7 +24,8 @@ function parseJson(content) {
   try { return JSON.parse(String(content || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()) } catch (error) { return null }
 }
 function requestJson(url, body, apiKey) {
-  const target = new URL(url)
+  let target
+  try { target = new URL(url) } catch (error) { return Promise.reject(new Error('invalid-ai-endpoint')) }
   if (target.protocol !== 'https:' || !isAllowedHost(target.hostname) || target.port && target.port !== '443' || target.username || target.password) return Promise.reject(new Error('invalid-ai-endpoint'))
   return new Promise((resolve, reject) => {
     const request = https.request(target, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, timeout: 25000 }, response => {
@@ -38,6 +39,30 @@ function requestJson(url, body, apiKey) {
     request.on('timeout', () => request.destroy(new Error('ai-timeout')))
     request.end(JSON.stringify(body))
   })
+}
+function safeAiFailureCode(error) {
+  const code = String(error && error.message || '')
+  if (/^ai-http-(401|403|404|408|429|5\d\d)$/.test(code)) return code
+  if (code === 'invalid-ai-endpoint') return code
+  if (code === 'ai-timeout') return code
+  if (code === 'ai-invalid-json') return code
+  if (code === 'ai-response-too-large') return code
+  return 'ai-network-error'
+}
+function safeAiFailureMessage(code) {
+  const messages = {
+    'ai-http-401': 'AI 鉴权失败，请检查 API Key 是否有效。',
+    'ai-http-403': 'AI 请求被拒绝，请检查账号权限或模型权限。',
+    'ai-http-404': 'AI 接口或模型不存在，请检查 Base URL 和模型 ID。',
+    'ai-http-408': 'AI 请求超时，请稍后重试。',
+    'ai-http-429': 'AI 请求达到额度或频率限制，请稍后重试。',
+    'ai-timeout': 'AI 请求超时，请稍后重试。',
+    'ai-invalid-json': 'AI 返回格式异常，请重试。',
+    'ai-response-too-large': 'AI 返回内容过大，请重试。',
+    'invalid-ai-endpoint': 'AI Base URL 不受支持，请检查完整地址。',
+    'ai-network-error': 'AI 网络请求失败，请检查 Base URL 和云函数网络。'
+  }
+  return messages[code] || messages['ai-network-error']
 }
 async function generate(report, settings = settingsFromEnv(), transport = requestJson) {
   let safeReport
@@ -54,8 +79,9 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
     return { ok: true, provider: settings.provider, model: settings.model, plan: { ...plan, generatedAt: new Date().toISOString() } }
   } catch (error) {
     // 不记录异常对象/请求头，避免 API Key 出现在云端日志。
-    console.warn('[羽友][ai] request-failed')
-    return { ok: false, code: 'ai-request-failed', message: 'AI 服务暂不可用，请使用规则建议。' }
+    const code = safeAiFailureCode(error)
+    console.warn('[羽友][ai] request-failed', code)
+    return { ok: false, code, message: safeAiFailureMessage(code) }
   }
 }
-module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, requestJson, isAllowedHost }
+module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, requestJson, isAllowedHost, safeAiFailureCode }
