@@ -90,7 +90,7 @@ test('TC07 云函数未配置密钥时不发送网络请求', async () => {
 test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', async () => {
   const config = { apiKey: 'test-only', model: 'test', provider: 'qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }
   const report = createFallbackAnalysis(meta)
-  assert.equal((await generate(report, config, async () => { throw new Error('HTTP 401') })).code, 'ai-request-failed')
+  assert.equal((await generate(report, config, async () => { throw new Error('HTTP 401') })).code, 'ai-network-error')
   assert.equal((await generate(report, config, async () => response('{bad}'))).code, 'ai-invalid-response')
   const bad = clone(plan); bad.sessions[0].steps = '不是数组'
   assert.equal(validPlan(bad), false)
