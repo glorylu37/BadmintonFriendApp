@@ -2,14 +2,23 @@ const https = require('node:https')
 const { validPlan } = require('./training-plan')
 const HOSTS = ['dashscope.aliyuncs.com', 'dashscope-intl.aliyuncs.com', 'ark.cn-beijing.volces.com']
 const MAAS_HOST = /^(?:[a-z0-9-]+\.)+maas\.aliyuncs\.com$/i
-function isAllowedHost(hostname) {
-  return HOSTS.includes(hostname) || MAAS_HOST.test(hostname)
+function isAllowedHost(hostname, configuredHost = '') {
+  // 内置服务走固定白名单；中转站必须由云函数环境变量显式指定，
+  // 只允许请求发往 AI_BASE_URL 的同一主机，避免把云函数变成任意代理。
+  return HOSTS.includes(hostname) || MAAS_HOST.test(hostname) || Boolean(configuredHost && hostname === configuredHost)
 }
 function settingsFromEnv(env = process.env) {
-  // CloudBase 内置模型不需要在云函数环境变量中保存第三方 API Key。
-  // 仍保留 qwen/ark 分支，方便已有外部模型配置平滑迁移。
-  const provider = env.AI_PROVIDER || 'cloudbase'
-  return { provider, baseUrl: (env.AI_BASE_URL || (provider === 'ark' ? 'https://ark.cn-beijing.volces.com/api/v3' : 'https://dashscope.aliyuncs.com/compatible-mode/v1')).replace(/\/$/, ''), apiKey: env.AI_API_KEY || '', model: env.AI_MODEL || (provider === 'cloudbase' ? 'hy3' : '') }
+  // 恢复为 12:19 版本的外部 OpenAI 兼容接口架构。
+  // provider 可填写 proxy、qwen 或 ark；中转站地址和密钥只放云函数环境变量。
+  const provider = env.AI_PROVIDER || 'qwen'
+  const defaultBaseUrl = provider === 'ark'
+    ? 'https://ark.cn-beijing.volces.com/api/v3'
+    : provider === 'qwen' ? 'https://dashscope.aliyuncs.com/compatible-mode/v1' : ''
+  return { provider, baseUrl: (env.AI_BASE_URL || defaultBaseUrl).replace(/\/$/, ''), apiKey: env.AI_API_KEY || '', model: env.AI_MODEL || '' }
+}
+function completionEndpoint(baseUrl) {
+  const trimmed = String(baseUrl || '').replace(/\/$/, '')
+  return /\/chat\/completions$/i.test(trimmed) ? trimmed : `${trimmed}/chat/completions`
 }
 function compactReport(report) {
   if (!report || !Array.isArray(report.scores) || report.scores.length !== 3 || !Number.isFinite(report.confidence) || report.confidence < 0 || report.confidence > 1) throw new Error('invalid-report')
@@ -25,10 +34,10 @@ function promptFor(report) {
 function parseJson(content) {
   try { return JSON.parse(String(content || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()) } catch (error) { return null }
 }
-function requestJson(url, body, apiKey) {
+function requestJson(url, body, apiKey, options = {}) {
   let target
   try { target = new URL(url) } catch (error) { return Promise.reject(new Error('invalid-ai-endpoint')) }
-  if (target.protocol !== 'https:' || !isAllowedHost(target.hostname) || target.port && target.port !== '443' || target.username || target.password) return Promise.reject(new Error('invalid-ai-endpoint'))
+  if (target.protocol !== 'https:' || !isAllowedHost(target.hostname, options.allowedHost) || target.port && target.port !== '443' || target.username || target.password) return Promise.reject(new Error('invalid-ai-endpoint'))
   return new Promise((resolve, reject) => {
     const request = https.request(target, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, timeout: 25000 }, response => {
       let raw = ''
@@ -66,23 +75,17 @@ function safeAiFailureMessage(code) {
   }
   return messages[code] || messages['ai-network-error']
 }
-function cloudbaseTransport(cloudSdk) {
-  return async body => {
-    const sdk = cloudSdk || require('wx-server-sdk')
-    if (!sdk || typeof sdk.ai !== 'function') throw new Error('cloudbase-ai-sdk-unavailable')
-    const model = sdk.ai().createModel('cloudbase')
-    const result = await model.generateText({ model: body.model, messages: body.messages })
-    return { text: result && typeof result.text === 'string' ? result.text : '' }
-  }
-}
-async function generate(report, settings = settingsFromEnv(), transport = requestJson, cloudSdk) {
+async function generate(report, settings = settingsFromEnv(), transport = requestJson) {
   let safeReport
   try { safeReport = compactReport(report) } catch (error) { return { ok: false, code: 'invalid-report', message: '测评指标不合法。' } }
-  if (!settings.model || (settings.provider !== 'cloudbase' && !settings.apiKey)) return { ok: false, code: 'ai-not-configured', message: settings.provider === 'cloudbase' ? '请在云开发 AI 中启用模型并配置 AI_MODEL。' : '请在云函数配置 AI_API_KEY 与 AI_MODEL。' }
+  if (!settings.model || !settings.apiKey || !settings.baseUrl) return { ok: false, code: 'ai-not-configured', message: '请在 generateTrainingPlan 云函数配置 AI_BASE_URL、AI_API_KEY 与 AI_MODEL。' }
   try {
     const body = { model: settings.model, temperature: 0.2, max_tokens: 2200, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: '仅输出符合约定的 JSON；给出安全的训练参考，不作诊断。' }, { role: 'user', content: promptFor(safeReport) }] }
-    const payload = settings.provider === 'cloudbase' ? await (cloudbaseTransport(cloudSdk))(body) : await transport(`${settings.baseUrl}/chat/completions`, body, settings.apiKey)
-    const content = settings.provider === 'cloudbase' ? payload && payload.text : payload && payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content
+    let configuredHost = ''
+    try { configuredHost = new URL(settings.baseUrl).hostname } catch (error) { return { ok: false, code: 'invalid-ai-endpoint', message: 'AI Base URL 不受支持，请检查完整地址。' } }
+    const payload = await transport(completionEndpoint(settings.baseUrl), body, settings.apiKey, { allowedHost: configuredHost })
+    const message = payload && payload.choices && payload.choices[0] && payload.choices[0].message
+    const content = message && (typeof message.content === 'string' ? message.content : Array.isArray(message.content) ? message.content.map(item => item && item.text || '').join('') : message.reasoning_content)
     const plan = parseJson(content)
     if (!validPlan(plan)) return { ok: false, code: 'ai-invalid-response', message: 'AI 返回结构不完整，请重试。' }
     if (safeReport.confidence < 0.65 || safeReport.source === 'demo') {
@@ -92,9 +95,9 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
     return { ok: true, provider: settings.provider, model: settings.model, plan: { ...plan, generatedAt: new Date().toISOString() } }
   } catch (error) {
     // 不记录异常对象/请求头，避免 API Key 出现在云端日志。
-    const code = settings.provider === 'cloudbase' ? 'cloudbase-ai-error' : safeAiFailureCode(error)
+    const code = safeAiFailureCode(error)
     console.warn('[羽友][ai] request-failed', code)
-    return { ok: false, code, message: settings.provider === 'cloudbase' ? '云开发 AI 调用失败，请确认已开启模型、环境权限和云函数版本。' : safeAiFailureMessage(code) }
+    return { ok: false, code, message: safeAiFailureMessage(code) }
   }
 }
-module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, requestJson, isAllowedHost, safeAiFailureCode, cloudbaseTransport }
+module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, completionEndpoint, requestJson, isAllowedHost, safeAiFailureCode }

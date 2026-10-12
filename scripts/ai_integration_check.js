@@ -8,5 +8,5 @@ const assessment = fs.readFileSync(path.join(root, 'pages/assessment/assessment.
 const service = fs.readFileSync(path.join(root, 'cloudfunctions/generateTrainingPlan/service.js'), 'utf8')
 assert.ok(assessment.includes("callCloud('generateTrainingPlan'"))
 assert.ok(service.includes('AI_API_KEY') && service.includes('/chat/completions'))
-assert.ok(service.includes('ai-invalid-response') && service.includes('ai-request-failed'))
+assert.ok(service.includes('ai-invalid-response') && service.includes('ai-network-error') && service.includes('completionEndpoint'))
 console.log('[PASS] 现版页面调用AI云函数、服务端环境变量及异常降级检查')

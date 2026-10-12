@@ -87,11 +87,15 @@ test('TC07 云函数未配置密钥时不发送网络请求', async () => {
   const result = await generate(createFallbackAnalysis(meta), { apiKey: '', model: '' }, async () => { sent = true })
   assert.equal(result.code, 'ai-not-configured'); assert.equal(sent, false)
 })
-test('TC07A 云开发内置AI不依赖第三方API Key并返回训练计划', async () => {
-  const cloud = { ai: () => ({ createModel: () => ({ generateText: async request => { assert.equal(request.model, 'hy3'); assert.equal(request.messages.length, 2); return { text: JSON.stringify(plan) } } }) }) }
-  const result = await generate(createFallbackAnalysis(meta), { provider: 'cloudbase', model: 'hy3', apiKey: '' }, null, cloud)
-  assert.equal(result.ok, true); assert.equal(result.provider, 'cloudbase'); assert.match(result.plan.summary, /未验证/)
-  assert.equal(settingsFromEnv({}).provider, 'cloudbase')
+test('TC07A zrocode GPT 中转站返回训练计划且仅发送结构化指标', async () => {
+  const config = { provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1', model: 'gpt-4o-mini', apiKey: 'test-only' }
+  const result = await generate(createFallbackAnalysis(meta), config, async (url, body, key, options) => {
+    assert.equal(url, 'https://zrocode.cc/v1/chat/completions')
+    assert.equal(key, 'test-only'); assert.equal(options.allowedHost, 'zrocode.cc')
+    assert.equal(JSON.stringify(body).includes('tempFilePath'), false)
+    return response(JSON.stringify(plan))
+  })
+  assert.equal(result.ok, true); assert.equal(result.provider, 'zrocode'); assert.equal(result.model, 'gpt-4o-mini'); assert.match(result.plan.summary, /未验证/)
 })
 test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', async () => {
   const config = { apiKey: 'test-only', model: 'test', provider: 'qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }

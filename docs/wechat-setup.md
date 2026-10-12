@@ -22,26 +22,28 @@
 3. 数据库创建 users、banners、assessments 三个集合。每个集合填写 `docs/database-rules.json` 的自定义安全规则：禁止客户端直接读写，只通过验证身份的云函数访问。
 4. 可导入 `docs/banner-seed.json` 到 banners；users 和 assessments 分别由同步资料、确认保存报告初始化。
 5. 右键 cloudfunctions/ 内七个函数，逐个“上传并部署：云端安装依赖”：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。
-6. 确認 AI 函数执行超时为60秒；外部 HTTPS 请求25秒超时。内置 AI 由云开发服务完成，不需要配置外部 API Key。
+6. 确认 AI 函数执行超时为60秒；外部 HTTPS 请求25秒超时。当前方案通过云函数访问 OpenAI 兼容接口，不依赖云开发 AI 套餐。
 
 后端只信任 cloud.getWXContext().OPENID，不信任前端传入的身份/角色。admin/admin123 仅是本地演示入口；真实云端管理员需要环境拥有者在 users 集合中给真实微信用户设置 role=admin，syncUser 不接受前端提升角色。
 
 不同演示账号本地缓存隔离；同一个真实微信账号切换演示角色不会变成另一个真实云端用户。
 
-## 三：云开发内置 AI（推荐）
+## 三：中转站/外部 OpenAI 兼容接口（当前方案）
 
-在云开发控制台进入 **AI → 生文模型**，开启一个可用的文本模型并记下控制台显示的模型 ID。然后在 `generateTrainingPlan` 云函数的环境变量中填写：
+不需要进入云开发 **AI → 第三方模型**，也不需要开通标准版套餐。进入云开发控制台 → 云函数 → `generateTrainingPlan` → 配置 → 环境变量，新增以下四项：
 
 ```text
-AI_PROVIDER=cloudbase
-AI_MODEL=<控制台中已开启的准确模型ID>
+AI_PROVIDER=zrocode
+AI_BASE_URL=https://zrocode.cc/v1
+AI_API_KEY=<zrocode 控制台生成的密钥>
+AI_MODEL=<zrocode 控制台显示的模型ID>
 ```
 
-不要填写或上传 API Key。云函数已使用 `wx-server-sdk` 的 `cloud.ai()` 调用内置模型；部署时必须选择“上传并部署：云端安装依赖”。如果控制台模型 ID 不是 `hy3`，请以控制台值为准。
+其中 `AI_BASE_URL` 必须是 OpenAI 兼容根地址，程序会自动请求其 `/chat/completions`；如果 zrocode 给的是完整 `/chat/completions` 地址，也可以直接填写。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
 
-云开发 AI 仍依赖准确的环境 ID、当前小程序 AppID/账号权限和已开通的 AI 模型。`INVALID_ENV` 需要先修正 `utils/config.js`，切换 AI 入口不能绕过环境校验。
+当前已确认 `https://zrocode.cc/v1/models` 会返回鉴权提示，说明域名和 API 路由可达；没有 Key 时不能读取模型列表。`AI_PROVIDER` 可写任意短名称，它只用于报告显示。模型 ID 必须使用 zrocode 控制台的准确值，不要自行猜测。
 
-## 四：外部模型兼容配置（可选）
+常见官方兼容接口仍可这样配置：
 
 在微信云开发的 **generateTrainingPlan 云函数配置**中填写，不在微信公众平台 AppID/AppSecret 中填写，也不填前端：
 

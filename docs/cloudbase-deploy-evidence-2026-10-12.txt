@@ -21,4 +21,4 @@ adminListUsers        Active  Nodejs16.13  timeout=3
 adminGetUser          Active  Nodejs16.13  timeout=3
 generateTrainingPlan  Active  Nodejs16.13  timeout=60
 
-说明：代码默认使用微信云开发内置 AI（cloud.ai）。实际生成还要求在云开发控制台 AI → 生文模型开启模型；当前 CLI 可证明函数已部署和环境 ID 有效，不能替代控制台模型开关或小程序页面实测截图。
+说明：本次修订后代码使用云函数外部 OpenAI 兼容接口（当前配置目标为 zrocode），不依赖云开发 AI 标准版套餐。部署证据只证明函数已上传和环境 ID 有效；环境变量、模型权限和小程序页面实测仍需在控制台完成。
