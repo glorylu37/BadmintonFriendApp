@@ -9,7 +9,7 @@ const mp = path.join(root, project.miniprogramRoot || './')
 const { validateVideo } = require(path.join(mp, 'utils/validation'))
 const { createFallbackAnalysis, normalizeShuttlePoseReview } = require(path.join(mp, 'utils/analysis-adapter'))
 const { validPlan } = require(path.join(mp, 'utils/training-plan'))
-const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode, settingsFromEnv } = require('../cloudfunctions/generateTrainingPlan/service')
+const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode, settingsFromEnv, completionEndpoint, responseText } = require('../cloudfunctions/generateTrainingPlan/service')
 const clone = value => JSON.parse(JSON.stringify(value))
 const file = { tempFilePath: 'wxfile://training.mp4', size: 1024 * 1024, duration: 15 }
 const meta = validateVideo(file).meta
@@ -84,21 +84,32 @@ test('TC06 ShuttlePoseReview JSON归一化、分数置信度边界、非法JSON'
 })
 test('TC07 云函数未配置密钥时不发送网络请求', async () => {
   let sent = false
-  const result = await generate(createFallbackAnalysis(meta), { apiKey: '', model: '' }, async () => { sent = true })
+  const result = await generate(createFallbackAnalysis(meta), { provider: 'zrocode', apiKey: '', model: '', baseUrl: 'https://zrocode.cc/v1' }, async () => { sent = true })
   assert.equal(result.code, 'ai-not-configured'); assert.equal(sent, false)
 })
-test('TC07A zrocode GPT 中转站返回训练计划且仅发送结构化指标', async () => {
-  const config = { provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1', model: 'gpt-4o-mini', apiKey: 'test-only' }
+test('TC07C 环境配置固定归一到 zrocode Responses API', () => {
+  const config = settingsFromEnv({ AI_PROVIDER: 'qwen', AI_BASE_URL: '', AI_API_KEY: 'test-only', AI_MODEL: 'gpt-5.6-sol', AI_API_MODE: 'chat' })
+  assert.equal(config.provider, 'zrocode'); assert.equal(config.mode, 'responses'); assert.equal(config.baseUrl, 'https://zrocode.cc/v1')
+})
+test('TC07A zrocode GPT Responses API返回训练计划且仅发送结构化指标', async () => {
+  const config = { provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1', model: 'gpt-5.6-sol', apiKey: 'test-only' }
   const result = await generate(createFallbackAnalysis(meta), config, async (url, body, key, options) => {
-    assert.equal(url, 'https://zrocode.cc/v1/chat/completions')
+    assert.equal(url, 'https://zrocode.cc/v1/responses')
     assert.equal(key, 'test-only'); assert.equal(options.allowedHost, 'zrocode.cc')
+    assert.equal(body.model, 'gpt-5.6-sol'); assert.equal(typeof body.input, 'string'); assert.equal(body.messages, undefined)
     assert.equal(JSON.stringify(body).includes('tempFilePath'), false)
-    return response(JSON.stringify(plan))
+    return { output_text: JSON.stringify(plan) }
   })
-  assert.equal(result.ok, true); assert.equal(result.provider, 'zrocode'); assert.equal(result.model, 'gpt-4o-mini'); assert.match(result.plan.summary, /未验证/)
+  assert.equal(result.ok, true); assert.equal(result.provider, 'zrocode'); assert.equal(result.model, 'gpt-5.6-sol'); assert.match(result.plan.summary, /未验证/)
+})
+test('TC07B Responses API端点和多种响应结构可归一化', () => {
+  assert.equal(completionEndpoint('https://zrocode.cc/v1'), 'https://zrocode.cc/v1/responses')
+  assert.equal(completionEndpoint('https://zrocode.cc/v1/responses'), 'https://zrocode.cc/v1/responses')
+  assert.equal(responseText({ output: [{ content: [{ type: 'output_text', text: 'a' }] }] }), 'a')
+  assert.equal(responseText({ choices: [{ message: { content: [{ type: 'text', text: 'b' }] } }] }), '')
 })
 test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', async () => {
-  const config = { apiKey: 'test-only', model: 'test', provider: 'qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }
+  const config = { apiKey: 'test-only', model: 'test', provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1' }
   const report = createFallbackAnalysis(meta)
   assert.equal((await generate(report, config, async () => { throw new Error('HTTP 401') })).code, 'ai-network-error')
   assert.equal((await generate(report, config, async () => response('{bad}'))).code, 'ai-invalid-response')
@@ -108,15 +119,15 @@ test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', 
 })
 test('TC09 模型服务函数仅传结构化指标、低置信度强制警告（模拟响应）', async () => {
   const report = createFallbackAnalysis(meta); report.video.tempFilePath = 'sensitive-video-path'
-  const config = { apiKey: 'test-only', model: 'test', provider: 'qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }
-  const result = await generate(report, config, async (url, body) => { assert.equal(JSON.stringify(body).includes('sensitive-video-path'), false); assert.match(body.messages[1].content, /source=demo/); return response(JSON.stringify(plan)) })
+  const config = { apiKey: 'test-only', model: 'test', provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1' }
+  const result = await generate(report, config, async (url, body) => { assert.equal(JSON.stringify(body).includes('sensitive-video-path'), false); assert.match(body.input, /source=demo/); assert.equal(body.messages, undefined); return { output_text: JSON.stringify(plan) } })
   assert.equal(result.ok, true); assert.match(result.plan.summary, /未验证/); assert.match(result.plan.safety, /重拍/)
   assert.equal(JSON.stringify(compactReport(report)).includes('video'), false)
 })
 test('TC10 不允许将密钥发送到非白名单或HTTP地址', async () => {
-  await assert.rejects(requestJson('https://example.invalid/chat/completions', {}, 'test-only'), /invalid-ai-endpoint/)
-  await assert.rejects(requestJson('http://dashscope.aliyuncs.com/chat/completions', {}, 'test-only'), /invalid-ai-endpoint/)
-  assert.equal(isAllowedHost('ws-example.cn-beijing.maas.aliyuncs.com'), true)
+  await assert.rejects(requestJson('https://example.invalid/responses', {}, 'test-only'), /invalid-ai-endpoint/)
+  await assert.rejects(requestJson('http://zrocode.cc/v1/responses', {}, 'test-only'), /invalid-ai-endpoint/)
+  assert.equal(isAllowedHost('zrocode.cc'), true)
   assert.equal(isAllowedHost('example.invalid'), false)
   assert.equal(safeAiFailureCode(new Error('ai-http-401')), 'ai-http-401')
   assert.equal(safeAiFailureCode(new Error('secret-key-leaked')), 'ai-network-error')

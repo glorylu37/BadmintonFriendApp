@@ -1,24 +1,45 @@
 const https = require('node:https')
 const { validPlan } = require('./training-plan')
-const HOSTS = ['dashscope.aliyuncs.com', 'dashscope-intl.aliyuncs.com', 'ark.cn-beijing.volces.com']
-const MAAS_HOST = /^(?:[a-z0-9-]+\.)+maas\.aliyuncs\.com$/i
+const ZROCODE_HOST = 'zrocode.cc'
+const ZROCODE_BASE_URL = 'https://zrocode.cc/v1'
 function isAllowedHost(hostname, configuredHost = '') {
-  // 内置服务走固定白名单；中转站必须由云函数环境变量显式指定，
-  // 只允许请求发往 AI_BASE_URL 的同一主机，避免把云函数变成任意代理。
-  return HOSTS.includes(hostname) || MAAS_HOST.test(hostname) || Boolean(configuredHost && hostname === configuredHost)
+  // 只允许请求发往 zrocode，避免云函数被配置成任意代理。
+  return String(hostname || '').toLowerCase() === ZROCODE_HOST && (!configuredHost || String(configuredHost).toLowerCase() === ZROCODE_HOST)
 }
 function settingsFromEnv(env = process.env) {
-  // 恢复为 12:19 版本的外部 OpenAI 兼容接口架构。
-  // provider 可填写 proxy、qwen 或 ark；中转站地址和密钥只放云函数环境变量。
-  const provider = env.AI_PROVIDER || 'qwen'
-  const defaultBaseUrl = provider === 'ark'
-    ? 'https://ark.cn-beijing.volces.com/api/v3'
-    : provider === 'qwen' ? 'https://dashscope.aliyuncs.com/compatible-mode/v1' : ''
-  return { provider, baseUrl: (env.AI_BASE_URL || defaultBaseUrl).replace(/\/$/, ''), apiKey: env.AI_API_KEY || '', model: env.AI_MODEL || '' }
+  // 本项目唯一的 AI 提供方是 zrocode，固定使用 Responses API。
+  // 地址、模型和密钥只从云函数环境变量读取。
+  return {
+    provider: 'zrocode',
+    mode: 'responses',
+    baseUrl: (env.AI_BASE_URL || ZROCODE_BASE_URL).replace(/\/$/, ''),
+    apiKey: env.AI_API_KEY || '',
+    model: env.AI_MODEL || ''
+  }
 }
 function completionEndpoint(baseUrl) {
   const trimmed = String(baseUrl || '').replace(/\/$/, '')
-  return /\/chat\/completions$/i.test(trimmed) ? trimmed : `${trimmed}/chat/completions`
+  if (/\/responses$/i.test(trimmed)) return trimmed
+  return `${trimmed}/responses`
+}
+function requestBody(report, settings) {
+  const system = '仅输出符合约定的 JSON；给出安全的训练参考，不作诊断。'
+  return {
+    model: settings.model,
+    instructions: system,
+    input: promptFor(report),
+    max_output_tokens: 2200,
+    text: { format: { type: 'json_object' } }
+  }
+}
+function responseText(payload) {
+  if (!payload || typeof payload !== 'object') return ''
+  if (typeof payload.output_text === 'string') return payload.output_text
+  if (Array.isArray(payload.output)) {
+    return payload.output.flatMap(item => Array.isArray(item && item.content) ? item.content : [])
+      .map(item => item && (item.text || item.output_text) || '').filter(Boolean).join('')
+  }
+  return ''
 }
 function compactReport(report) {
   if (!report || !Array.isArray(report.scores) || report.scores.length !== 3 || !Number.isFinite(report.confidence) || report.confidence < 0 || report.confidence > 1) throw new Error('invalid-report')
@@ -78,15 +99,14 @@ function safeAiFailureMessage(code) {
 async function generate(report, settings = settingsFromEnv(), transport = requestJson) {
   let safeReport
   try { safeReport = compactReport(report) } catch (error) { return { ok: false, code: 'invalid-report', message: '测评指标不合法。' } }
+  if (settings.provider !== 'zrocode') return { ok: false, code: 'ai-provider-not-supported', message: '当前仅支持 zrocode 中转站。' }
   if (!settings.model || !settings.apiKey || !settings.baseUrl) return { ok: false, code: 'ai-not-configured', message: '请在 generateTrainingPlan 云函数配置 AI_BASE_URL、AI_API_KEY 与 AI_MODEL。' }
   try {
-    const body = { model: settings.model, temperature: 0.2, max_tokens: 2200, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: '仅输出符合约定的 JSON；给出安全的训练参考，不作诊断。' }, { role: 'user', content: promptFor(safeReport) }] }
+    const body = requestBody(safeReport, settings)
     let configuredHost = ''
     try { configuredHost = new URL(settings.baseUrl).hostname } catch (error) { return { ok: false, code: 'invalid-ai-endpoint', message: 'AI Base URL 不受支持，请检查完整地址。' } }
     const payload = await transport(completionEndpoint(settings.baseUrl), body, settings.apiKey, { allowedHost: configuredHost })
-    const message = payload && payload.choices && payload.choices[0] && payload.choices[0].message
-    const content = message && (typeof message.content === 'string' ? message.content : Array.isArray(message.content) ? message.content.map(item => item && item.text || '').join('') : message.reasoning_content)
-    const plan = parseJson(content)
+    const plan = parseJson(responseText(payload))
     if (!validPlan(plan)) return { ok: false, code: 'ai-invalid-response', message: 'AI 返回结构不完整，请重试。' }
     if (safeReport.confidence < 0.65 || safeReport.source === 'demo') {
       plan.summary = `低置信度或演示指标：未验证视频动作。${plan.summary.slice(0, 1900)}`
@@ -100,4 +120,4 @@ async function generate(report, settings = settingsFromEnv(), transport = reques
     return { ok: false, code, message: safeAiFailureMessage(code) }
   }
 }
-module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, completionEndpoint, requestJson, isAllowedHost, safeAiFailureCode }
+module.exports = { generate, compactReport, parseJson, promptFor, settingsFromEnv, completionEndpoint, requestBody, responseText, requestJson, isAllowedHost, safeAiFailureCode }

@@ -39,31 +39,9 @@ AI_API_KEY=<zrocode 控制台生成的密钥>
 AI_MODEL=<zrocode 控制台显示的模型ID>
 ```
 
-其中 `AI_BASE_URL` 必须是 OpenAI 兼容根地址，程序会自动请求其 `/chat/completions`；如果 zrocode 给的是完整 `/chat/completions` 地址，也可以直接填写。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
+当前版本固定使用 zrocode GPT Responses API，程序会请求 `https://zrocode.cc/v1/responses`。其他模型供应商和旧版兼容模式已移除，不需要配置 `AI_API_MODE`。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
 
-当前已确认 `https://zrocode.cc/v1/models` 会返回鉴权提示，说明域名和 API 路由可达；没有 Key 时不能读取模型列表。`AI_PROVIDER` 可写任意短名称，它只用于报告显示。模型 ID 必须使用 zrocode 控制台的准确值，不要自行猜测。
-
-常见官方兼容接口仍可这样配置：
-
-在微信云开发的 **generateTrainingPlan 云函数配置**中填写，不在微信公众平台 AppID/AppSecret 中填写，也不填前端：
-
-```text
-AI_PROVIDER=qwen
-AI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-AI_API_KEY=<重新生成的密钥，只填写在控制台>
-AI_MODEL=<控制台中已开通的准确模型ID>
-```
-
-如果改用火山方舟的豆包接口：
-
-```text
-AI_PROVIDER=ark
-AI_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
-AI_API_KEY=<方舟控制台密钥>
-AI_MODEL=<方舟中可调用的模型或推理接入点ID>
-```
-
-消费版豆包/元宝免费聊天不等于可供小程序调用的免费 API；本代码不能调用它们的聊天网页。配额和模型 ID 以服务商控制台为准，请设置预算和用量限制。曾在聊天里发送过的密钥应撤销换新，不再发送密钥截图。
+当前已确认 `https://zrocode.cc/v1/models` 会返回鉴权提示，说明域名和 API 路由可达；没有 Key 时不能读取模型列表。模型 ID 必须使用 zrocode 控制台的准确值，不要自行猜测。曾在聊天里发送过的密钥应撤销换新，不再发送密钥截图。
 
 实际验证：自测 → 生成中 → 已生成 → 展示训练项目、步骤、休息、周计划和建议依据 → 确认保存 → 中心历史显示训练摘要。缺环境、缺密钥、权限错误、超时、额度耗尽、非法 JSON 均显示明确降级信息，不冒充 AI 成功。
 
