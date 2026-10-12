@@ -22,3 +22,9 @@ adminGetUser          Active  Nodejs16.13  timeout=3
 generateTrainingPlan  Active  Nodejs16.13  timeout=60
 
 说明：本次修订后代码使用云函数外部 OpenAI 兼容接口（当前配置目标为 zrocode），不依赖云开发 AI 标准版套餐。部署证据只证明函数已上传和环境 ID 有效；环境变量、模型权限和小程序页面实测仍需在控制台完成。
+
+追加部署记录（本次仅保留 zrocode）：
+提交：b67b009 fix: force relay endpoint to zrocode
+执行：cli cloud functions deploy --env cloud1-d8g337xqf29215ff4 --paths C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp\cloudfunctions\generateTrainingPlan --project C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp --remote-npm-install
+结果：generateTrainingPlan success=true，filesCount=6，packSize=22.8 KB。
+实现约束：固定请求 https://zrocode.cc/v1/responses；不再支持通义千问、豆包或 chat/completions。API Key、AI_MODEL 仍需在云函数环境变量中配置，未写入此文件。
