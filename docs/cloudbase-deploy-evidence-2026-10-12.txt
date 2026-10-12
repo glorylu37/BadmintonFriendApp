@@ -1,0 +1,24 @@
+微信开发者工具 CLI 部署证据（2026-10-12）
+
+项目：C:\Users\卢贵余\Desktop\软件应用开发\BadmintonFriendApp
+AppID：wx527cdb8d9c0751bf
+云环境：cloud1-d8g337xqf29215ff4
+
+执行：
+cli cloud env list
+结果：找到 cloud1-d8g337xqf29215ff4
+
+执行：
+cli cloud functions deploy --env cloud1-d8g337xqf29215ff4 --paths BadmintonFriendApp/cloudfunctions/generateTrainingPlan --project BadmintonFriendApp --remote-npm-install
+结果：generateTrainingPlan success=true，filesCount=6，packSize=16.1 KB。
+
+部署后查询结果：
+syncUser              Active  Nodejs16.13  timeout=3
+listBanners           Active  Nodejs16.13  timeout=3
+listHistory           Active  Nodejs16.13  timeout=3
+saveAssessment        Active  Nodejs16.13  timeout=3
+adminListUsers        Active  Nodejs16.13  timeout=3
+adminGetUser          Active  Nodejs16.13  timeout=3
+generateTrainingPlan  Active  Nodejs16.13  timeout=60
+
+说明：代码默认使用微信云开发内置 AI（cloud.ai）。实际生成还要求在云开发控制台 AI → 生文模型开启模型；当前 CLI 可证明函数已部署和环境 ID 有效，不能替代控制台模型开关或小程序页面实测截图。
