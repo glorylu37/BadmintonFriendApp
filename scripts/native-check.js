@@ -8,6 +8,7 @@ const app = JSON.parse(fs.readFileSync(path.join(mp, 'app.json'), 'utf8'))
 const walk = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => entry.name === 'node_modules' ? [] : entry.isDirectory() ? walk(path.join(directory, entry.name)) : [path.join(directory, entry.name)])
 function assert(condition, label) { if (!condition) throw new Error(label); console.log(`[PASS] ${label}`) }
 assert(project.compileType === 'miniprogram' && project.cloudfunctionRoot === 'cloudfunctions/', '微信开发者工具原生项目配置')
+assert(Number(String(project.libVersion || '0').split('.').map(Number).join('')) >= 3151, '云开发 AI 所需基础库版本不低于3.15.1')
 assert(app.pages.length === 7 && app.tabBar.list.length === 5, '七页面、五底栏入口保留')
 for (const page of app.pages) {
   for (const ext of ['js', 'json', 'wxml', 'wxss']) assert(fs.existsSync(path.join(mp, `${page}.${ext}`)), `${page}.${ext}`)

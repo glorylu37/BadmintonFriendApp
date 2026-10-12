@@ -65,12 +65,13 @@
   },
   "compileType": "miniprogram",
   "cloudfunctionRoot": "cloudfunctions/",
-  "libVersion": "3.9.2",
-  "appid": "wx54c967606d7215b5",
+  "libVersion": "3.15.1",
+  "appid": "wx527cdb8d9c0751bf",
   "projectname": "BadmintonFriendApp",
   "simulatorType": "wechat",
   "condition": {},
   "simulatorPluginLibVersion": {},
   "editorSetting": {},
-  "miniprogramRoot": "./"
+  "miniprogramRoot": "./",
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
 }
