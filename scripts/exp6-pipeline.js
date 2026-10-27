@@ -13,7 +13,7 @@ fs.mkdirSync(LOG_DIR, { recursive: true })
 
 const steps = [
   { id: '01-工具直接探针', file: '01-direct-tool-probe.log', args: ['agent/probe.js'] },
-  { id: '02-真实模型Agent循环', file: '02-live-agent.log', args: ['agent/cli.js', '--confirm=yes', '--task-id=exp6-live-normal'], allowFailure: true },
+  { id: '02-真实模型Agent循环', file: '02-live-agent.log', args: ['agent/cli.js', '--confirm=yes', '--task-id=exp6-live-normal'] },
   { id: '03-Agent与Harness测试', file: '03-agent-tests.log', args: ['--test', 'agent/tests.js'] },
   { id: '04-既有项目回归测试', file: '04-native-tests.log', args: ['--test', 'scripts/native-tests.js'] },
   { id: '05-原生源码检查', file: '05-native-check.log', args: ['scripts/native-check.js'] },
