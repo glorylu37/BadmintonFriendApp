@@ -8,7 +8,7 @@ function isAllowedHost(hostname, configuredHost = '') {
 }
 function settingsFromEnv(env = process.env) {
   // 中午版本的外部 OpenAI 兼容架构：云函数通过 HTTPS 调用 zrocode。
-  // 只允许 zrocode；默认使用兼容性更好的 Chat Completions，必要时可改为 responses。
+  // 当前中转站的 Chat Completions 路由会超时，固定使用已验证可达的 Responses API。
   let baseUrl = ZROCODE_BASE_URL
   try {
     const candidate = new URL(String(env.AI_BASE_URL || ZROCODE_BASE_URL).replace(/\/$/, ''))
@@ -16,16 +16,16 @@ function settingsFromEnv(env = process.env) {
   } catch (error) {}
   return {
     provider: 'zrocode',
-    mode: String(env.AI_API_MODE || 'chat').toLowerCase() === 'responses' ? 'responses' : 'chat',
+    mode: 'responses',
     baseUrl,
     apiKey: env.AI_API_KEY || '',
     model: env.AI_MODEL || ''
   }
 }
-function completionEndpoint(baseUrl, mode = 'chat') {
+function completionEndpoint(baseUrl, mode = 'responses') {
   const trimmed = String(baseUrl || '').replace(/\/$/, '')
   if (/\/(?:chat\/completions|responses)$/i.test(trimmed)) return trimmed
-  return `${trimmed}/${mode === 'responses' ? 'responses' : 'chat/completions'}`
+  return `${trimmed}/${mode === 'chat' ? 'chat/completions' : 'responses'}`
 }
 function modelsEndpoint(baseUrl) {
   const trimmed = String(baseUrl || '').replace(/\/$/, '')
@@ -48,7 +48,7 @@ function chooseModel(payload) {
 }
 function requestBody(report, settings) {
   const system = '仅输出符合约定的 JSON；给出安全的训练参考，不作诊断。'
-  if (settings.mode === 'responses') {
+  if (settings.mode !== 'chat') {
     return {
       model: settings.model,
       instructions: system,

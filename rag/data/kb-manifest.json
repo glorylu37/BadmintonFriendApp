@@ -1,0 +1,74 @@
+{
+  "builtAt": "2026-10-26T08:48:46.090Z",
+  "embedModel": "local-hashing-tfidf-v1",
+  "dims": 512,
+  "chunkOptions": {
+    "maxChars": 400,
+    "overlapChars": 60,
+    "minChars": 40
+  },
+  "sourceCount": 6,
+  "totalChunks": 37,
+  "sources": [
+    {
+      "docId": "docs/requirements-v1.md",
+      "path": "docs/requirements-v1.md",
+      "title": "羽友需求说明 V1",
+      "rawChars": 1925,
+      "chars": 1871,
+      "redactedCount": 0,
+      "chunkCount": 7,
+      "sha256": "ccd6de6ce6a3e0ed68b6922560f66b143755a1761b93b72f84978f905fd2d986"
+    },
+    {
+      "docId": "docs/wechat-setup.md",
+      "path": "docs/wechat-setup.md",
+      "title": "软件应用开发：原项目原位更新",
+      "rawChars": 3068,
+      "chars": 3051,
+      "redactedCount": 0,
+      "chunkCount": 11,
+      "sha256": "a82941d99cfaa8229d44a2dd047cece5402adc483da8c62a69877b388fa71bc1"
+    },
+    {
+      "docId": "docs/wechat-ai-integration.md",
+      "path": "docs/wechat-ai-integration.md",
+      "title": "微信开发者工具版 AI 接入",
+      "rawChars": 504,
+      "chars": 484,
+      "redactedCount": 0,
+      "chunkCount": 2,
+      "sha256": "2a382517a90c640fef7c643d1ecea9b80536c66965e057f8e49eb3c2b0d5ad6c"
+    },
+    {
+      "docId": "docs/opensource-integration.md",
+      "path": "docs/opensource-integration.md",
+      "title": "ShuttlePoseReview 接入说明",
+      "rawChars": 863,
+      "chars": 862,
+      "redactedCount": 0,
+      "chunkCount": 5,
+      "sha256": "ee98d7eff89bf9fd65dfb7f32b2d9612872f56c5d3e7f17732518d34c9741ef4"
+    },
+    {
+      "docId": "docs/exp4-test-matrix.md",
+      "path": "docs/exp4-test-matrix.md",
+      "title": "实验4测试与复测记录",
+      "rawChars": 1369,
+      "chars": 1336,
+      "redactedCount": 0,
+      "chunkCount": 6,
+      "sha256": "967c0d0fdb32b1184a9f97fbd6f0490737d6e3c002bc73ae486df5f6010bec65"
+    },
+    {
+      "docId": "docs/migration-test-matrix.md",
+      "path": "docs/migration-test-matrix.md",
+      "title": "原项目覆盖与复测记录",
+      "rawChars": 1705,
+      "chars": 1704,
+      "redactedCount": 0,
+      "chunkCount": 6,
+      "sha256": "ac50e4507724465b6706c803aad14458025633a651cd9e7c43820a593b9ccc7d"
+    }
+  ]
+}

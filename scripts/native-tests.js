@@ -87,17 +87,17 @@ test('TC07 云函数未配置密钥时不发送网络请求', async () => {
   const result = await generate(createFallbackAnalysis(meta), { provider: 'zrocode', apiKey: '', model: '', baseUrl: 'https://zrocode.cc/v1' }, async () => { sent = true })
   assert.equal(result.code, 'ai-not-configured'); assert.equal(sent, false)
 })
-test('TC07C 环境配置归一到 zrocode Chat Completions 架构', () => {
+test('TC07C zrocode 固定使用 Responses API，即使云端残留 chat 配置', () => {
   const config = settingsFromEnv({ AI_PROVIDER: 'anything', AI_BASE_URL: '', AI_API_KEY: 'test-only', AI_MODEL: 'relay-model' })
-  assert.equal(config.provider, 'zrocode'); assert.equal(config.mode, 'chat'); assert.equal(config.baseUrl, 'https://zrocode.cc/v1')
-  assert.equal(settingsFromEnv({ AI_API_MODE: 'responses' }).mode, 'responses')
+  assert.equal(config.provider, 'zrocode'); assert.equal(config.mode, 'responses'); assert.equal(config.baseUrl, 'https://zrocode.cc/v1')
+  assert.equal(settingsFromEnv({ AI_API_MODE: 'chat' }).mode, 'responses')
 })
 test('TC07D 自动发现中转站模型 ID', async () => {
   assert.equal(modelsEndpoint('https://zrocode.cc/v1'), 'https://zrocode.cc/v1/models')
   assert.equal(isAutoModel('auto'), true)
   assert.equal(chooseModel({ data: [{ id: 'text-embedding-3-small' }, { id: 'gpt-test' }] }), 'gpt-test')
   let calls = []
-  const result = await generate(createFallbackAnalysis(meta), { provider: 'zrocode', mode: 'chat', baseUrl: 'https://zrocode.cc/v1', model: 'auto', apiKey: 'test-only' }, async (url, body, key, options) => {
+  const result = await generate(createFallbackAnalysis(meta), { provider: 'zrocode', mode: 'responses', baseUrl: 'https://zrocode.cc/v1', model: 'auto', apiKey: 'test-only' }, async (url, body, key, options) => {
     calls.push({ url, body, options })
     if (options.method === 'GET') return { data: [{ id: 'gpt-auto-test' }] }
     assert.equal(body.model, 'gpt-auto-test')
@@ -106,7 +106,7 @@ test('TC07D 自动发现中转站模型 ID', async () => {
   assert.equal(result.ok, true)
   assert.equal(result.model, 'gpt-auto-test')
   assert.equal(calls[0].url, 'https://zrocode.cc/v1/models')
-  assert.equal(calls[1].url, 'https://zrocode.cc/v1/chat/completions')
+  assert.equal(calls[1].url, 'https://zrocode.cc/v1/responses')
 })
 test('TC07A zrocode Chat Completions返回训练计划且仅发送结构化指标', async () => {
   const config = { provider: 'zrocode', mode: 'chat', baseUrl: 'https://zrocode.cc/v1', model: 'relay-model', apiKey: 'test-only' }
@@ -120,7 +120,7 @@ test('TC07A zrocode Chat Completions返回训练计划且仅发送结构化指�
   assert.equal(result.ok, true); assert.equal(result.provider, 'zrocode'); assert.equal(result.model, 'relay-model'); assert.match(result.plan.summary, /未验证/)
 })
 test('TC07B Chat/Responses端点和多种响应结构可归一化', () => {
-  assert.equal(completionEndpoint('https://zrocode.cc/v1'), 'https://zrocode.cc/v1/chat/completions')
+  assert.equal(completionEndpoint('https://zrocode.cc/v1'), 'https://zrocode.cc/v1/responses')
   assert.equal(completionEndpoint('https://zrocode.cc/v1', 'chat'), 'https://zrocode.cc/v1/chat/completions')
   assert.equal(completionEndpoint('https://zrocode.cc/v1/responses'), 'https://zrocode.cc/v1/responses')
   assert.equal(completionEndpoint('https://zrocode.cc/v1', 'responses'), 'https://zrocode.cc/v1/responses')
@@ -128,7 +128,7 @@ test('TC07B Chat/Responses端点和多种响应结构可归一化', () => {
   assert.equal(responseText({ choices: [{ message: { content: [{ type: 'text', text: 'b' }] } }] }), 'b')
 })
 test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', async () => {
-  const config = { apiKey: 'test-only', model: 'test', provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1' }
+  const config = { apiKey: 'test-only', model: 'test', mode: 'chat', provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1' }
   const report = createFallbackAnalysis(meta)
   assert.equal((await generate(report, config, async () => { throw new Error('HTTP 401') })).code, 'ai-network-error')
   assert.equal((await generate(report, config, async () => response('{bad}'))).code, 'ai-invalid-response')
@@ -138,7 +138,7 @@ test('TC08 AI服务失败、非法JSON、嵌套字段不合格都安全降级', 
 })
 test('TC09 模型服务函数仅传结构化指标、低置信度强制警告（模拟响应）', async () => {
   const report = createFallbackAnalysis(meta); report.video.tempFilePath = 'sensitive-video-path'
-  const config = { apiKey: 'test-only', model: 'test', provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1' }
+  const config = { apiKey: 'test-only', model: 'test', mode: 'chat', provider: 'zrocode', baseUrl: 'https://zrocode.cc/v1' }
   const result = await generate(report, config, async (url, body) => { assert.equal(JSON.stringify(body).includes('sensitive-video-path'), false); assert.match(body.messages[1].content, /source=demo/); return response(JSON.stringify(plan)) })
   assert.equal(result.ok, true); assert.match(result.plan.summary, /未验证/); assert.match(result.plan.safety, /重拍/)
   assert.equal(JSON.stringify(compactReport(report)).includes('video'), false)

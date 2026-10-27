@@ -19,6 +19,10 @@
         "value": "scripts"
       },
       {
+        "type": "folder",
+        "value": "rag"
+      },
+      {
         "type": "file",
         "value": "README.md"
       },
@@ -33,6 +37,10 @@
       {
         "type": "file",
         "value": ".gitignore"
+      },
+      {
+        "type": "file",
+        "value": ".env.example"
       }
     ],
     "include": []

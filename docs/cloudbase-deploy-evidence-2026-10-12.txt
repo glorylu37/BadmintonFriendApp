@@ -38,3 +38,12 @@ generateTrainingPlan  Active  Nodejs16.13  timeout=60
 提交：ad48fa3 feat: expose safe AI diagnostics
 结果：generateTrainingPlan success=true，filesCount=6，packSize=23.1 KB。
 云函数仅记录 mode、模型/密钥是否配置和安全错误码，不记录 API Key 或请求内容；页面会显示错误码便于排查。
+
+2026-10-13 续查记录：
+云函数状态查询：generateTrainingPlan 为 Active，Nodejs16.13，timeout=60。
+下载云端函数后，index.js、service.js、training-plan.js、package.json、config.json 与本地 3e7d54c 对应版本 SHA-256 一致；这证明自动发现代码已在云端，不代表环境变量或 AI 请求成功。
+无有效凭据路由探测：GET /v1/models 与 POST /v1/responses 对缺失/无效凭据返回 401 鉴权错误；POST /v1/chat/completions 在本机 12 秒测试窗口内超时。未发送真实 API Key。
+全量 CLI 更新和增量更新均在微信签名阶段失败，ret=41002 system error；wx_req_id 分别为 8c5ab4c-1791863907、1c5ef44d-1791864219。故本地 Responses 修订尚未部署。
+本地修订将服务固定为 Responses API，以忽略云函数环境中可能残留的 AI_API_MODE=chat；真实 Key、模型权限和页面端端到端成功仍待云端更新后验证。
+最终修订再次部署：2026-10-13，已有函数识别成功，但上传仍在签名阶段返回 ret=41002 system error，wx_req_id=7b6026b3-1791864705。
+复核：CLI islogin 返回 login=true；Windows 本地时间与工具 UTC 时间一致；未发现本地时间偏差或未登录证据。此次失败不能归因于代码检查、函数不存在或本地时钟。

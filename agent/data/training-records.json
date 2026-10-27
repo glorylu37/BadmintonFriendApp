@@ -1,0 +1,34 @@
+[
+  {
+    "id": "R001",
+    "accountId": "demo-user",
+    "date": "2026-10-10",
+    "source": "shuttleposereview",
+    "confidence": 0.78,
+    "scores": { "timing": 68, "chain": 64, "recovery": 62 }
+  },
+  {
+    "id": "R002",
+    "accountId": "demo-user",
+    "date": "2026-10-15",
+    "source": "shuttleposereview",
+    "confidence": 0.81,
+    "scores": { "timing": 72, "chain": 69, "recovery": 65 }
+  },
+  {
+    "id": "R003",
+    "accountId": "demo-user",
+    "date": "2026-10-20",
+    "source": "shuttleposereview",
+    "confidence": 0.84,
+    "scores": { "timing": 76, "chain": 74, "recovery": 70 }
+  },
+  {
+    "id": "R004",
+    "accountId": "demo-user",
+    "date": "2026-10-25",
+    "source": "shuttleposereview",
+    "confidence": 0.86,
+    "scores": { "timing": 82, "chain": 78, "recovery": 73 }
+  }
+]

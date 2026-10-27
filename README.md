@@ -19,11 +19,11 @@
 
 ## 微信云开发与 AI
 
-环境 ID 填入 `utils/config.js`。当前训练计划使用 `generateTrainingPlan` 云函数调用 zrocode 外部 OpenAI 兼容接口（中午版本的 Chat Completions 架构）；地址、模型和 API Key 只放云函数环境变量，不能写到前端、Git、报告或聊天。不要进入云开发的内置 AI 入口，本方案不需要标准版套餐。曾公开的密钥请撤销换新。
+环境 ID 填入 `utils/config.js`。当前训练计划使用 `generateTrainingPlan` 云函数调用 zrocode 外部 OpenAI 兼容接口（默认 Responses API）；地址、模型和 API Key 只放云函数环境变量，不能写到前端、Git、报告或聊天。不要进入云开发的内置 AI 入口，本方案不需要标准版套餐。曾公开的密钥请撤销换新。
 
 七个云函数：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。配置步骤、数据库规则和截图清单见 [微信配置说明](docs/wechat-setup.md)。
 
-代码当前只使用 zrocode 中转站；`AI_MODEL=auto` 时会先请求 `/v1/models` 自动选择可用文本模型，再请求 `/v1/chat/completions`，无需手动查看模型 ID；必要时可通过 `AI_API_MODE=responses` 切换端点。其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
+代码当前只使用 zrocode 中转站；`AI_MODEL=auto` 时会先请求 `/v1/models` 自动选择可用文本模型，再请求 `/v1/responses`，无需手动查看模型 ID。为避免 Chat Completions 路由超时，当前版本固定使用 Responses API，云函数环境中的旧 `AI_API_MODE=chat` 会被忽略。其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
 
 ## 验证
 
@@ -35,6 +35,16 @@ npm run check:baseline
 ```
 
 本地测试使用模拟 wx/数据库/模型响应；官方 WXML/WXSS 编译器验证模板与样式，不等于真实模拟器或云端 AI 成功。最新结果见 [复测矩阵](docs/migration-test-matrix.md) 和 [实际输出](docs/validation-evidence-2026-10-11.txt)。
+
+## 实验6 Agent 与 Harness
+
+实验6在 `agent/` 中提供一个受控单Agent任务：读取脱敏训练记录、计算训练摘要，并在确认后保存实验JSON证据。工具名称、参数Schema、可访问账号和输出目录由程序白名单执行，模型不能调用任意函数或命令。运行完整证据流水线：
+
+```powershell
+npm run exp6:all
+```
+
+正常流程会使用本地 `.env` 的模型配置；测试通过注入模型和transport覆盖参数错误、工具异常、超时、步数上限和确认拒绝。密钥仍只允许出现在 `.env`，不写入日志、报告或仓库。
 
 ## 课程和历史
 

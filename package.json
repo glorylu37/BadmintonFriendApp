@@ -7,6 +7,18 @@
     "check": "node scripts/native-check.js",
     "test": "node --test scripts/native-tests.js",
     "check:wechat": "node scripts/wechat-compile-check.js",
-    "check:baseline": "node scripts/baseline-check.js"
+    "check:baseline": "node scripts/baseline-check.js",
+    "kb": "node rag/ingest.js",
+    "exp5:doctor": "node rag/doctor.js",
+    "exp5": "node rag/run-exp5.js",
+    "exp5:ask": "node rag/ask.js",
+    "exp5:test": "node --test rag/tests.js",
+    "exp5:all": "node scripts/exp5-pipeline.js",
+    "exp5:report": "node scripts/exp5-report.js",
+    "exp6": "node agent/cli.js --confirm=yes --task-id=exp6-live-normal",
+    "exp6:live": "node agent/cli.js --confirm=yes --task-id=exp6-live-normal",
+    "exp6:test": "node --test agent/tests.js",
+    "exp6:report": "node scripts/exp6-report.js",
+    "exp6:all": "node scripts/exp6-pipeline.js"
   }
 }
