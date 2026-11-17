@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>羽友 · 个性化训练建议原型</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand-mark">羽</div>
+      <div><p class="eyebrow">BADMINTON FRIEND · EXPERIMENT 7</p><h1>个性化训练建议</h1><p class="hero-copy">根据结构化测评指标生成下一周训练重点，并保留证据与适用边界。</p></div>
+      <span class="status-pill"><i></i>本地原型</span>
+    </header>
+    <section class="notice"><strong>数据边界</strong><span>当前输入为合成测评样例，用于测试真实AI建议；本原型不直接分析视频。低置信度或演示标记触发规则降级。</span></section>
+    <section class="grid">
+      <form id="recommend-form" class="card form-card">
+        <div class="card-title"><span class="step">01</span><div><h2>输入测评结果</h2><p>填写本次训练的可解释输入</p></div></div>
+        <label>训练目标<input id="goal" name="goal" value="改善回位恢复并保持动作稳定" maxlength="300"></label>
+        <div class="field-row"><label>数据来源<select id="source"><option value="合成测评样例（模拟结构化导入）">合成测评样例（模拟导入）</option><option value="规则演示样例">规则演示样例</option></select></label><label>置信度<input id="confidence" type="number" value="0.82" min="0" max="1" step="0.01"></label></div>
+        <div class="field-row scores"><label>击球时机<input id="timing" type="number" value="76" min="0" max="100"></label><label>发力链<input id="chain" type="number" value="68" min="0" max="100"></label><label>回位恢复<input id="recovery" type="number" value="54" min="0" max="100"></label></div>
+        <div class="field-row"><label>每次训练（分钟）<input id="minutes" type="number" value="35" min="10" max="120"></label><label>每周训练（天）<input id="days" type="number" value="3" min="1" max="7"></label></div>
+        <label>证据编号或路径（每行一条）<textarea id="evidence" rows="3">SYNTHETIC-E01&#10;score_breakdown</textarea></label>
+        <label class="check"><input id="demo" type="checkbox"><span>这是演示数据（不宣称真实视频检测）</span></label>
+        <button id="submit" type="submit"><span>生成训练建议</span><b>→</b></button>
+        <p class="form-foot">模型配置、提示词和校验规则集中在原型模块中；密钥不在浏览器端保存。</p>
+      </form>
+      <section class="card result-card" aria-live="polite">
+        <div class="card-title"><span class="step blue">02</span><div><h2>建议结果</h2><p id="result-subtitle">提交后显示可执行的训练安排</p></div><span id="result-badge" class="result-badge">等待输入</span></div>
+        <div id="result-empty" class="empty"><div class="empty-icon">✦</div><h3>还没有生成建议</h3><p>填写左侧指标后，结果会在这里展示。</p></div>
+        <div id="result-content" class="hidden">
+          <div class="summary-box"><span id="priority-tag" class="tag">回位恢复</span><h3 id="summary"></h3><p id="weekly"></p></div>
+          <div class="metric-strip"><div><small>处理状态</small><strong id="status"></strong></div><div><small>证据条数</small><strong id="evidence-count"></strong></div><div><small>模型耗时</small><strong id="duration"></strong></div></div>
+          <h3 class="section-label">训练安排</h3><div id="sessions" class="sessions"></div>
+          <div class="evidence"><h3 class="section-label">依据与边界</h3><p id="safety"></p><ul id="limitations"></ul><div id="evidence-list" class="evidence-list"></div></div>
+        </div>
+        <div id="result-error" class="error hidden"><strong id="error-title"></strong><p id="error-message"></p></div>
+      </section>
+    </section>
+    <footer>羽友 BadmintonFriendApp · 本地演示数据 · 仅作训练参考，不替代医疗或专业运动诊断</footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

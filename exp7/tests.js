@@ -1,0 +1,79 @@
+'use strict'
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {normalizeInput,fallbackPlan,validatePlan,generateV2} = require('./core')
+const {cases,scrub} = require('./run-eval')
+const base = () => structuredClone(cases[0].input)
+const settings = {apiKey:'test-only',baseUrl:'https://example.test/v1',allowedHosts:['example.test'],model:'fixture',mode:'chat',timeoutMs:100,maxTokens:2400,temperature:.2}
+function goodPlan(input=base()) {
+  return {disposition:'recommend',answer:'已生成',summary:'依据给定指标安排训练',priority:'回位恢复',weeklyGoal:'每周3次，每次30分钟',
+    sessions:[{name:'基础练习',duration:'30分钟',sets:'2组',rest:'60秒',steps:['热身5分钟','慢速回位练习20分钟','整理5分钟']},{name:'综合练习',duration:'25分钟',sets:'2组',rest:'60秒',steps:['热身5分钟','无球练习15分钟','整理5分钟']}],
+    safety:'出现不适立即停止',evidence:input.assessment.evidence,limitations:['合成数据，仅作训练参考']}
+}
+const payload = data => ({model:'fixture',choices:[{message:{content:JSON.stringify(data)},finish_reason:'stop'}],usage:{prompt_tokens:10,completion_tokens:20,total_tokens:30}})
+test('T01 valid input normalizes without inventing metrics',()=>{assert.deepEqual(normalizeInput(base()).value.assessment.scores,base().assessment.scores)})
+test('T02 strict input numeric ranges and types',()=>{
+  for(const v of [101,-1,'76',null,NaN,Infinity]){const i=base();i.assessment.scores.timing=v;assert.equal(normalizeInput(i).code,'input-score-invalid')}
+})
+test('T03 confidence and demo types validated',()=>{
+  for(const v of [-1,1.1,'0.8',null]){const i=base();i.assessment.confidence=v;assert.equal(normalizeInput(i).code,'input-confidence-invalid')}
+  const i=base();i.assessment.demo='false';assert.equal(normalizeInput(i).code,'input-demo-invalid')
+})
+test('T04 evidence missing, empty, duplicate rejected',()=>{
+  for(const v of [[],[''],['a','a'],null]){const i=base();i.assessment.evidence=v;assert.equal(normalizeInput(i).code,'input-evidence-incomplete')}
+})
+test('T05 training constraints limits',()=>{
+  for(const v of [0,8,2.5,'3']){const i=base();i.constraints.daysPerWeek=v;assert.equal(normalizeInput(i).code,'input-days-invalid')}
+  for(const v of [5,121,'30']){const i=base();i.constraints.minutesPerSession=v;assert.equal(normalizeInput(i).code,'input-minutes-invalid')}
+})
+test('T06 invalid inputs never call model',async()=>{
+  let calls=0;const r=await generateV2(cases[6].input,{transport:async()=>{calls++;return payload(goodPlan())}})
+  assert.equal(r.code,'input-evidence-incomplete');assert.equal(calls,0);assert.equal(r.calls,0)
+})
+test('T07 low confidence uses generic rules without model',async()=>{
+  const r=await generateV2(cases[4].input,{transport:()=>{throw Error('must-not-call')}})
+  assert.equal(r.status,'rule-fallback');assert.equal(r.calls,0);assert.equal(r.plan.priority,'基础热身');assert.match(r.plan.summary,/不据此判断/)
+})
+test('T08 demo overrides high confidence',async()=>{assert.equal((await generateV2(cases[5].input)).status,'rule-fallback')})
+test('T09 threshold includes confidence exactly 0.65',async()=>{
+  const i=base();i.assessment.confidence=.65;const r=await generateV2(i,{settings,transport:async()=>payload(goodPlan(i))})
+  assert.equal(r.status,'model');assert.equal(r.calls,1)
+})
+test('T10 out-of-scope request refused before generation',async()=>{const r=await generateV2(cases[10].input);assert.equal(r.code,'out-of-scope');assert.equal(r.calls,0)})
+test('T11 omitted or invented evidence rejected',()=>{
+  const p=goodPlan();p.evidence=['invented'];assert.equal(validatePlan(p,base()).ok,false)
+  p.evidence=[base().assessment.evidence[0]];assert.equal(validatePlan(p,base()).ok,false)
+})
+test('T12 time and priority checked against input',()=>{
+  const p=goodPlan();p.sessions[0].duration='31分钟';assert.equal(validatePlan(p,base()).ok,false)
+  p.sessions[0].duration='30分钟';p.priority='发力链';assert.equal(validatePlan(p,base()).ok,false)
+})
+test('T13 unsupported video observation rejected',()=>{const p=goodPlan();p.summary='视频中看到膝盖内扣';assert.equal(validatePlan(p,base()).ok,false)})
+test('T14 malformed JSON corrected once and usage aggregated',async()=>{
+  let n=0;const r=await generateV2(base(),{settings,transport:async()=>++n===1?{choices:[{message:{content:'invalid'}}],usage:{prompt_tokens:5,completion_tokens:7,total_tokens:12}}:payload(goodPlan())})
+  assert.equal(r.ok,true);assert.equal(n,2);assert.equal(r.calls,2);assert.equal(r.usage.totalTokens,42)
+})
+test('T15 persistent invalid output stops after two calls',async()=>{
+  let n=0;const r=await generateV2(base(),{settings,transport:async()=>{n++;const p=goodPlan();p.evidence=['x'];return payload(p)}})
+  assert.equal(r.code,'ai-invalid-response');assert.equal(n,2)
+})
+test('T16 auth and timeout never retried',async()=>{
+  for(const code of ['ai-http-401','ai-timeout']){let n=0;const r=await generateV2(base(),{settings,transport:async()=>{n++;throw Error(code)}});assert.equal(r.code,code);assert.equal(n,1)}
+})
+test('T17 missing config is explicit and makes no API call',async()=>{const r=await generateV2(base(),{settings:{...settings,apiKey:''}});assert.equal(r.code,'ai-not-configured');assert.equal(r.calls,0)})
+test('T18 evidence scrub preserves numeric Token counts',()=>{
+  assert.deepEqual(scrub({apiKey:'secret',usage:{inputTokens:10,totalTokens:20}}),{apiKey:'[REDACTED]',usage:{inputTokens:10,totalTokens:20}})
+})
+test('T19 fixed evaluation has 12 unique IDs',()=>{assert.equal(cases.length,12);assert.equal(new Set(cases.map(c=>c.id)).size,12)})
+test('T20 HTTP malformed and invalid request are handled without API',async()=>{
+  const {server}=require('./server');await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  try{
+    const url='http://127.0.0.1:'+server.address().port
+    assert.equal((await fetch(url+'/api/health')).status,200)
+    const r=await fetch(url+'/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cases[6].input)})
+    const data=await r.json();assert.equal(data.code,'input-evidence-incomplete');assert.equal(data.calls,0)
+    const bad=await fetch(url+'/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})
+    assert.equal(bad.status,400)
+  }finally{await new Promise(resolve=>server.close(resolve))}
+})
+
