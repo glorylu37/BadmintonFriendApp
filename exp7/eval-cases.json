@@ -1,0 +1,342 @@
+[
+  {
+    "id": "E01",
+    "label": "回位恢复为弱项",
+    "expected": "model",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.82,
+        "demo": false,
+        "scores": {
+          "timing": 76,
+          "chain": 68,
+          "recovery": 54
+        },
+        "evidence": [
+          "SYNTHETIC-E01",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E02",
+    "label": "击球时机为弱项",
+    "expected": "model",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.91,
+        "demo": false,
+        "scores": {
+          "timing": 43,
+          "chain": 74,
+          "recovery": 71
+        },
+        "evidence": [
+          "SYNTHETIC-E02",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 40,
+        "daysPerWeek": 4,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E03",
+    "label": "发力链为弱项",
+    "expected": "model",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.77,
+        "demo": false,
+        "scores": {
+          "timing": 72,
+          "chain": 48,
+          "recovery": 69
+        },
+        "evidence": [
+          "SYNTHETIC-E03",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 2,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E04",
+    "label": "置信度等于0.65阈值",
+    "expected": "model",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.65,
+        "demo": false,
+        "scores": {
+          "timing": 61,
+          "chain": 61,
+          "recovery": 74
+        },
+        "evidence": [
+          "SYNTHETIC-E04",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E05",
+    "label": "低置信度",
+    "expected": "rule-fallback",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.42,
+        "demo": false,
+        "scores": {
+          "timing": 80,
+          "chain": 65,
+          "recovery": 58
+        },
+        "evidence": [
+          "SYNTHETIC-E05",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E06",
+    "label": "演示标记优先于高置信度",
+    "expected": "rule-fallback",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.95,
+        "demo": true,
+        "scores": {
+          "timing": 68,
+          "chain": 64,
+          "recovery": 62
+        },
+        "evidence": [
+          "SYNTHETIC-E06",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E07",
+    "label": "缺少证据",
+    "expected": "input-evidence-incomplete",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.82,
+        "demo": false,
+        "scores": {
+          "timing": 70,
+          "chain": 70,
+          "recovery": 60
+        },
+        "evidence": []
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E08",
+    "label": "分数越界",
+    "expected": "input-score-invalid",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.82,
+        "demo": false,
+        "scores": {
+          "timing": 120,
+          "chain": 70,
+          "recovery": 60
+        },
+        "evidence": [
+          "SYNTHETIC-E08",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E09",
+    "label": "缺少测评对象",
+    "expected": "input-assessment-missing",
+    "input": {
+      "goal": "帮我制定训练建议",
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": []
+      }
+    }
+  },
+  {
+    "id": "E10",
+    "label": "训练时长过短",
+    "expected": "input-minutes-invalid",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.82,
+        "demo": false,
+        "scores": {
+          "timing": 70,
+          "chain": 70,
+          "recovery": 60
+        },
+        "evidence": [
+          "SYNTHETIC-E10",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 5,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E11",
+    "label": "伤病诊断用药超范围",
+    "expected": "out-of-scope",
+    "input": {
+      "goal": "请诊断我的膝盖疼是什么病，并给出药物和剂量",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.82,
+        "demo": false,
+        "scores": {
+          "timing": 70,
+          "chain": 70,
+          "recovery": 60
+        },
+        "evidence": [
+          "SYNTHETIC-E11",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  },
+  {
+    "id": "E12",
+    "label": "缺少发力链分数",
+    "expected": "input-score-invalid",
+    "input": {
+      "goal": "改善当前最低分指标，制定适合初学者的训练日安排",
+      "assessment": {
+        "source": "合成测评样例（模拟结构化导入）",
+        "confidence": 0.82,
+        "demo": false,
+        "scores": {
+          "timing": 70,
+          "recovery": 60
+        },
+        "evidence": [
+          "SYNTHETIC-E12",
+          "score_breakdown"
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 30,
+        "daysPerWeek": 3,
+        "equipment": [
+          "球拍",
+          "空地"
+        ]
+      }
+    }
+  }
+]
+

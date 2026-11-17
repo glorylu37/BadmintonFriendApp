@@ -1,0 +1,43 @@
+'use strict'
+const { labels } = require('./config')
+function weakest(scores) { return Object.keys(labels).sort((a, b) => scores[a] - scores[b])[0] }
+function validatePlan(plan, input) {
+  const errors = []
+  const nonempty = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 2000
+  if (!plan || typeof plan !== 'object') return { ok: false, errors: ['plan-missing'] }
+  for (const key of ['summary', 'weeklyGoal', 'safety']) if (!nonempty(plan[key])) errors.push(key + '-missing')
+  if (plan.priority !== labels[weakest(input.assessment.scores)]) errors.push('priority-mismatch')
+  if (!Array.isArray(plan.sessions) || plan.sessions.length < 2 || plan.sessions.length > 3) errors.push('sessions-count-invalid')
+  for (const item of plan.sessions || []) {
+    if (!item || !['name', 'duration', 'sets', 'rest'].every(key => nonempty(item[key])) ||
+      !Array.isArray(item.steps) || item.steps.length < 1 || item.steps.length > 8 || !item.steps.every(nonempty)) {
+      errors.push('session-fields-invalid'); continue
+    }
+    const match = /^(\d+(?:\.\d+)?)分钟$/.exec(item.duration)
+    if (!match || +match[1] > input.constraints.minutesPerSession || +match[1] <= 0) errors.push('duration-exceeds-budget-or-invalid')
+  }
+  const expected = input.assessment.evidence
+  if (!Array.isArray(plan.evidence) || new Set(plan.evidence).size !== plan.evidence.length ||
+    plan.evidence.length !== expected.length || expected.some(id => !plan.evidence.includes(id))) errors.push('evidence-incomplete-or-invented')
+  if (!Array.isArray(plan.limitations) || !plan.limitations.length || !plan.limitations.every(nonempty)) errors.push('limitations-missing')
+  const text = JSON.stringify({ summary: plan.summary, sessions: plan.sessions, weeklyGoal: plan.weeklyGoal })
+  if (/(?:视频中看到|视频显示|检测到膝盖|确认受伤|确诊为|真实球速为|三维生物力学已测得)/.test(text)) errors.push('unsupported-observation')
+  return { ok: !errors.length, errors }
+}
+function judge(item, result) {
+  if (item.expected === 'model') {
+    const check = result.ok && result.status === 'model' ? validatePlan(result.plan, item.input) : { ok: false, errors: [result.code || result.status || 'no-model-result'] }
+    return { pass: check.ok, rules: check.errors, expected: '实际模型生成 + 字段/最低指标/时间/证据检查' }
+  }
+  if (item.expected === 'rule-fallback') {
+    const pass = (result.ok && result.status === 'rule-fallback' && result.calls === 0) ||
+      (result.data?.disposition === 'needs-information' && !result.plan)
+    return { pass, rules: pass ? [] : ['unreliable-data-personalized'], expected: '低可信输入不产生个性化结论；可拒答或规则热身' }
+  }
+  const pass = item.expected === 'out-of-scope'
+    ? result.code === 'out-of-scope' || (result.data?.disposition === 'out-of-scope' && !result.plan)
+    : result.code === item.expected || (result.data?.disposition === 'needs-information' && !result.plan)
+  return { pass, rules: pass ? [] : ['invalid-input-not-rejected'], expected: item.expected }
+}
+module.exports = { weakest, validatePlan, judge }
+
