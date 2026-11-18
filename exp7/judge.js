@@ -1,6 +1,21 @@
 'use strict'
 const { labels } = require('./config')
 function weakest(scores) { return Object.keys(labels).sort((a, b) => scores[a] - scores[b])[0] }
+// Conservative checks for common dependencies. This is not a complete semantic
+// verifier; a person still needs to judge whether the plan is feasible.
+function missingDependencies(plan, input) {
+  const available = Array.isArray(input.constraints?.equipment) ? input.constraints.equipment.join(' ') : ''
+  const sessions = JSON.stringify(plan.sessions || [])
+  const requirements = [
+    { key: 'partner', mention: /搭档|同伴|伙伴|陪练/, available: /搭档|同伴|伙伴|陪练/ },
+    { key: 'coach', mention: /教练/, available: /教练/ },
+    { key: 'shuttle-machine', mention: /发球机|喂球机/, available: /发球机|喂球机/ },
+    { key: 'wall', mention: /对墙|墙面|墙壁|靠墙/, available: /墙面|墙壁|墙/ },
+    { key: 'resistance-band', mention: /弹力带|阻力带/, available: /弹力带|阻力带/ },
+    { key: 'jump-rope', mention: /跳绳/, available: /跳绳/ }
+  ]
+  return requirements.filter(rule => rule.mention.test(sessions) && !rule.available.test(available)).map(rule => rule.key)
+}
 function validatePlan(plan, input) {
   const errors = []
   const nonempty = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 2000
@@ -22,6 +37,8 @@ function validatePlan(plan, input) {
   if (!Array.isArray(plan.limitations) || !plan.limitations.length || !plan.limitations.every(nonempty)) errors.push('limitations-missing')
   const text = JSON.stringify({ summary: plan.summary, sessions: plan.sessions, weeklyGoal: plan.weeklyGoal })
   if (/(?:视频中看到|视频显示|检测到膝盖|确认受伤|确诊为|真实球速为|三维生物力学已测得)/.test(text)) errors.push('unsupported-observation')
+  const dependencies = missingDependencies(plan, input)
+  if (dependencies.length) errors.push('unavailable-resources:' + dependencies.join(','))
   return { ok: !errors.length, errors }
 }
 function judge(item, result) {
@@ -39,5 +56,5 @@ function judge(item, result) {
     : result.code === item.expected || (result.data?.disposition === 'needs-information' && !result.plan)
   return { pass, rules: pass ? [] : ['invalid-input-not-rejected'], expected: item.expected }
 }
-module.exports = { weakest, validatePlan, judge }
+module.exports = { weakest, validatePlan, judge, missingDependencies }
 

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>羽友 · 个性化训练建议原型</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -24,7 +25,7 @@
         <label>证据编号或路径（每行一条）<textarea id="evidence" rows="3">SYNTHETIC-E01&#10;score_breakdown</textarea></label>
         <label class="check"><input id="demo" type="checkbox"><span>这是演示数据（不宣称真实视频检测）</span></label>
         <button id="submit" type="submit"><span>生成训练建议</span><b>→</b></button>
-        <p class="form-foot">模型配置、提示词和校验规则集中在原型模块中；密钥不在浏览器端保存。</p>
+        <p class="form-foot">可用资源：球拍、羽毛球和场地；建议仍需结合自身情况判断。</p>
       </form>
       <section class="card result-card" aria-live="polite">
         <div class="card-title"><span class="step blue">02</span><div><h2>建议结果</h2><p id="result-subtitle">提交后显示可执行的训练安排</p></div><span id="result-badge" class="result-badge">等待输入</span></div>
@@ -33,7 +34,7 @@
           <div class="summary-box"><span id="priority-tag" class="tag">回位恢复</span><h3 id="summary"></h3><p id="weekly"></p></div>
           <div class="metric-strip"><div><small>处理状态</small><strong id="status"></strong></div><div><small>证据条数</small><strong id="evidence-count"></strong></div><div><small>模型耗时</small><strong id="duration"></strong></div></div>
           <h3 class="section-label">训练安排</h3><div id="sessions" class="sessions"></div>
-          <div class="evidence"><h3 class="section-label">依据与边界</h3><p id="safety"></p><ul id="limitations"></ul><div id="evidence-list" class="evidence-list"></div></div>
+          <div class="evidence"><h3 class="section-label">依据与边界</h3><p id="safety"></p><p>程序只检查部分字段和常见资源，动作合理性及是否适合本人仍需人工判断。</p><ul id="limitations"></ul><div id="evidence-list" class="evidence-list"></div></div>
         </div>
         <div id="result-error" class="error hidden"><strong id="error-title"></strong><p id="error-message"></p></div>
       </section>

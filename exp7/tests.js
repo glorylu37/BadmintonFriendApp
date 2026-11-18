@@ -3,6 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const {normalizeInput,fallbackPlan,validatePlan,generateV2} = require('./core')
 const {cases,scrub} = require('./run-eval')
+const {sanitize} = require('./sanitize')
 const base = () => structuredClone(cases[0].input)
 const settings = {apiKey:'test-only',baseUrl:'https://example.test/v1',allowedHosts:['example.test'],model:'fixture',mode:'chat',timeoutMs:100,maxTokens:2400,temperature:.2}
 function goodPlan(input=base()) {
@@ -75,5 +76,43 @@ test('T20 HTTP malformed and invalid request are handled without API',async()=>{
     const bad=await fetch(url+'/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})
     assert.equal(bad.status,400)
   }finally{await new Promise(resolve=>server.close(resolve))}
+})
+test('T21 unavailable partner, machine, wall and jump rope are rejected',()=>{
+  const p=goodPlan()
+  p.sessions[0].steps[1]='搭档或发球机送球后回位'
+  assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:partner,shuttle-machine/)
+  p.sessions[0].steps[1]='对墙轻击球和跳绳'
+  assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:wall,jump-rope/)
+})
+test('T22 listed resources allow corresponding exercise',()=>{
+  const i=base();i.constraints.equipment.push('搭档','发球机')
+  const p=goodPlan(i);p.sessions[0].steps[1]='搭档或发球机送球后回位'
+  assert.equal(validatePlan(p,i).ok,true)
+})
+test('T23 correction of unavailable resources is retried then displayed only when valid',async()=>{
+  let n=0;const r=await generateV2(base(),{settings,transport:async()=>{n++;const p=goodPlan();if(n===1)p.sessions[0].steps[1]='搭档或发球机送球';return payload(p)}})
+  assert.equal(r.status,'model');assert.equal(n,2);assert.match(r.attempts[1].prompt.user,/unavailable-resources/)
+})
+test('T24 persistent unavailable resource returns explicit failure',async()=>{
+  const r=await generateV2(base(),{settings,transport:async()=>{const p=goodPlan();p.sessions[0].steps[1]='搭档送球';return payload(p)}})
+  assert.equal(r.ok,false);assert.equal(r.code,'ai-invalid-response');assert.match(r.message,/暂不展示/);assert.equal(r.calls,2)
+})
+test('T25 evidence sanitizer redacts configured key and bearer recursively',()=>{
+  const secret='example-key-12345678'
+  const result=sanitize({apiKey:secret,goal:'test '+secret,attempts:[{rawText:'Bearer token-value'}],usage:{totalTokens:42}},[secret])
+  assert.equal(result.apiKey,'[REDACTED]');assert.equal(result.goal,'test [REDACTED]');assert.equal(result.attempts[0].rawText,'Bearer [REDACTED]');assert.equal(result.usage.totalTokens,42)
+})
+test('T26 a blank score remains missing while an explicit zero is retained',()=>{
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
+  const values={goal:'训练',source:'合成样例',confidence:'0.8',timing:'',chain:'0',recovery:'50',minutes:'30',days:'3',evidence:'E01'}
+  const nodes=Object.fromEntries(Object.entries(values).map(([key,value])=>['#'+key,{value}]))
+  nodes['#demo']={checked:false};nodes['#recommend-form']={addEventListener(){}}
+  nodes['#submit']={}
+  const context={document:{querySelector:selector=>nodes[selector]}}
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'public','app.js'),'utf8'),context)
+  const result=vm.runInNewContext('payload()',context)
+  assert.equal(result.assessment.scores.timing,null)
+  assert.equal(result.assessment.scores.chain,0)
+  assert.equal(normalizeInput(result).code,'input-score-invalid')
 })
 

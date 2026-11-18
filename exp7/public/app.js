@@ -3,18 +3,22 @@
 const $ = selector => document.querySelector(selector)
 const form = $('#recommend-form')
 const button = $('#submit')
+const numberOrNull = selector => {
+  const value = $(selector).value.trim()
+  return value === '' ? null : Number(value)
+}
 
 function payload() {
   return {
     goal: $('#goal').value.trim(),
     assessment: {
       source: $('#source').value,
-      confidence: Number($('#confidence').value),
+      confidence: numberOrNull('#confidence'),
       demo: $('#demo').checked,
-      scores: { timing: Number($('#timing').value), chain: Number($('#chain').value), recovery: Number($('#recovery').value) },
+      scores: { timing: numberOrNull('#timing'), chain: numberOrNull('#chain'), recovery: numberOrNull('#recovery') },
       evidence: $('#evidence').value.split(/\r?\n/).map(value => value.trim()).filter(Boolean)
     },
-    constraints: { minutesPerSession: Number($('#minutes').value), daysPerWeek: Number($('#days').value), equipment: ['球拍', '场地'] }
+    constraints: { minutesPerSession: numberOrNull('#minutes'), daysPerWeek: numberOrNull('#days'), equipment: ['球拍', '场地', '羽毛球'] }
   }
 }
 
@@ -38,11 +42,11 @@ function showPlan(result) {
   $('#result-badge').textContent = result.status === 'rule-fallback' ? '规则降级' : '模型生成'
   $('#result-badge').style.color = result.status === 'rule-fallback' ? '#9b6b12' : '#167e61'
   $('#result-badge').style.background = result.status === 'rule-fallback' ? '#fff6df' : '#e8f8f2'
-  $('#result-subtitle').textContent = result.status === 'rule-fallback' ? '置信度或数据性质触发安全降级' : '已完成结构化结果检查'
+  $('#result-subtitle').textContent = result.status === 'rule-fallback' ? '置信度或数据性质触发规则降级' : '已完成基础字段、证据及部分资源检查'
   $('#priority-tag').textContent = plan.priority
   $('#summary').textContent = plan.summary
   $('#weekly').textContent = plan.weeklyGoal
-  $('#status').textContent = result.status === 'rule-fallback' ? '规则降级' : 'AI + 校验通过'
+  $('#status').textContent = result.status === 'rule-fallback' ? '规则降级' : 'AI + 基础检查'
   $('#evidence-count').textContent = `${plan.evidence.length} 条`
   $('#duration').textContent = result.model?.durationMs ? `${result.model.durationMs} ms` : '本地规则'
   $('#sessions').innerHTML = plan.sessions.map(session => `<article class="session"><div class="session-head"><h4>${escapeHtml(session.name)}</h4><span class="session-meta">${escapeHtml(session.duration)} · ${escapeHtml(session.sets)} · ${escapeHtml(session.rest)}</span></div><ol>${session.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></article>`).join('')

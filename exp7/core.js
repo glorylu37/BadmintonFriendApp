@@ -75,7 +75,7 @@ async function generateV2(raw, options = {}) {
       model:{name:r.model,durationMs:Date.now()-start,attempts:attempts.length},attempts,events,durationMs:Date.now()-start}
     correction = check.errors.join('、')
   }
-  return {ok:false,version:'v2',status:'error',code:'ai-invalid-response',message:'模型结果未通过检查：'+correction,
+  return {ok:false,version:'v2',status:'error',code:'ai-invalid-response',message:'模型结果未通过基础检查，暂不展示建议。请调整输入后重试。检查项：'+correction,
     ...aggregate(attempts),attempts,events,durationMs:Date.now()-start}
 }
 async function generateRecommendation(input,options={}) { return options.version==='v1'?generateV1(input,options):generateV2(input,options) }

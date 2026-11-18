@@ -4,8 +4,9 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
-const { OUTPUT } = require('./config')
+const { OUTPUT, settings } = require('./config')
 const { generateRecommendation, normalizeInput, LIMITS } = require('./core')
+const { sanitize } = require('./sanitize')
 
 const ROOT = path.resolve(__dirname)
 const PUBLIC = path.join(ROOT, 'public')
@@ -60,7 +61,8 @@ const server = http.createServer(async (req, res) => {
       const requestId = 'web-' + crypto.randomUUID()
       const dir = path.join(OUTPUT, '运行证据')
       fs.mkdirSync(dir, { recursive: true })
-      fs.writeFileSync(path.join(dir, requestId + '.json'), JSON.stringify({requestId,at:new Date().toISOString(),input:body,result},null,2))
+      const evidence = sanitize({requestId,at:new Date().toISOString(),input:body,result}, [settings().apiKey])
+      fs.writeFileSync(path.join(dir, requestId + '.json'), JSON.stringify(evidence,null,2))
       const { attempts, events, prompt, rawText, data, ...publicResult } = result
       return json(res, result.ok ? 200 : 422, { ...publicResult, requestId, received: normalizeInput(body).ok })
     }
