@@ -23,7 +23,7 @@
         <div class="field-row scores"><label>击球时机<input id="timing" type="number" value="76" min="0" max="100"></label><label>发力链<input id="chain" type="number" value="68" min="0" max="100"></label><label>回位恢复<input id="recovery" type="number" value="54" min="0" max="100"></label></div>
         <div class="field-row"><label>每次训练（分钟）<input id="minutes" type="number" value="35" min="10" max="120"></label><label>每周训练（天）<input id="days" type="number" value="3" min="1" max="7"></label></div>
         <label>证据编号或路径（每行一条）<textarea id="evidence" rows="3">SYNTHETIC-E01&#10;score_breakdown</textarea></label>
-        <label class="check"><input id="demo" type="checkbox"><span>这是演示数据（不宣称真实视频检测）</span></label>
+        <label class="check"><input id="demo" type="checkbox"><span>按演示指标处理（使用通用规则降级）</span></label>
         <button id="submit" type="submit"><span>生成训练建议</span><b>→</b></button>
         <p class="form-foot">可用资源：球拍、羽毛球和场地；建议仍需结合自身情况判断。</p>
       </form>
