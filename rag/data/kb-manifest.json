@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-11-24T02:17:09.734Z",
+  "builtAt": "2026-11-24T07:39:43.487Z",
   "embedModel": "local-hashing-tfidf-v1",
   "dims": 512,
   "chunkOptions": {
@@ -24,21 +24,21 @@
       "docId": "docs/wechat-setup.md",
       "path": "docs/wechat-setup.md",
       "title": "软件应用开发：原项目原位更新",
-      "rawChars": 3068,
-      "chars": 3063,
+      "rawChars": 3087,
+      "chars": 3082,
       "redactedCount": 0,
       "chunkCount": 12,
-      "sha256": "a51dea9a72e9c38ca773d39df12e4b1f85d031563ea5f6e459e92847ea8b4a37"
+      "sha256": "c1afcacc072b5de1294521d827f2d0f9fe33666f647ae12b8a09103e18909e81"
     },
     {
       "docId": "docs/wechat-ai-integration.md",
       "path": "docs/wechat-ai-integration.md",
       "title": "微信开发者工具版 AI 接入",
-      "rawChars": 504,
-      "chars": 484,
+      "rawChars": 512,
+      "chars": 492,
       "redactedCount": 0,
       "chunkCount": 2,
-      "sha256": "2a382517a90c640fef7c643d1ecea9b80536c66965e057f8e49eb3c2b0d5ad6c"
+      "sha256": "dc9167b7e66dd8df250c5214933f8436efefb6aa7b70a5b16a5fdcc9e30d042b"
     },
     {
       "docId": "docs/opensource-integration.md",

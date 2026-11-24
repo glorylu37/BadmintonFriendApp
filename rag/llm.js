@@ -118,6 +118,22 @@ function fromPayload(payload) {
   return message.reasoning_content || ''
 }
 
+// 只保存诊断所需枚举与用量，不保存响应头、请求号或推理文本。
+function responseMetadata(payload) {
+  const choice = payload && payload.choices && payload.choices[0]
+  const usage = payload && payload.usage
+  return {
+    finishReason: choice && choice.finish_reason || null,
+    status: payload && payload.status || null,
+    incompleteReason: payload && payload.incomplete_details && payload.incomplete_details.reason || null,
+    usage: usage ? {
+      inputTokens: usage.input_tokens ?? usage.prompt_tokens ?? null,
+      outputTokens: usage.output_tokens ?? usage.completion_tokens ?? null,
+      totalTokens: usage.total_tokens ?? null
+    } : null
+  }
+}
+
 // 容错解析：允许模型偶尔包裹 Markdown 代码块或前后有说明文字。
 function extractJson(text) {
   const value = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
@@ -203,7 +219,7 @@ async function callModel({ prompt, settings = config.llm, transport = requestJso
     const data = extractJson(text)
     const check = validateAnswer(data, { sources, requireCitations })
     if (!check.ok) {
-      return finish({ ok: false, code: 'ai-invalid-response', message: `${failureMessage('ai-invalid-response')}（${check.errors.join(';')}）`, rawText: text, model })
+      return finish({ ok: false, code: 'ai-invalid-response', message: `${failureMessage('ai-invalid-response')}（${check.errors.join(';')}）`, rawText: text, model, responseMeta: responseMetadata(payload) })
     }
     const usage = payload && payload.usage ? {
       inputTokens: payload.usage.input_tokens ?? payload.usage.prompt_tokens ?? 0,
@@ -220,5 +236,5 @@ async function callModel({ prompt, settings = config.llm, transport = requestJso
 module.exports = {
   callModel, requestJson, isAllowedHost, completionEndpoint, modelsEndpoint, isAutoModel,
   modelIds, chooseModel, extractJson, validateAnswer, offlineAnswer, safeAiFailureCode,
-  failureMessage, fromPayload, requestBody, FAILURE_MESSAGES
+  failureMessage, fromPayload, responseMetadata, requestBody, FAILURE_MESSAGES
 }

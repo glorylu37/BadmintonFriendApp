@@ -259,3 +259,59 @@ test('T23 索引文件：已构建的 kb-index.json 与 kb-manifest.json 存在�
   assert.equal(manifest.embedModel, config.embed.model)
   assert.equal(manifest.totalChunks, buildIndex().totalChunks)
 })
+
+test('T26 检索不足：含糊指代追问具体对象，医疗用药说明范围且均不调用模型', async () => {
+  const index = buildIndex()
+  let calls = 0
+  const options = { index, settings: { ...config.llm, apiKey: 'test-key' }, transport: async () => { calls += 1; throw new Error('unexpected-model-call') } }
+  const vague = await answerQuestion('它的那个东西什么时候更新？', options)
+  assert.equal(vague.answer.sufficient, false)
+  assert.ok(vague.answer.answer.includes('指代不清'))
+  assert.ok(vague.answer.missingInfo.includes('功能、资料或版本'))
+  const medical = await answerQuestion('训练时膝盖疼该怎么用药？', options)
+  assert.equal(medical.answer.sufficient, false)
+  assert.ok(medical.answer.answer.includes('超出'))
+  assert.ok(medical.answer.answer.includes('不能给出用药建议'))
+  assert.equal(calls, 0)
+})
+
+test('T27 相关检索但上下文预算为空时不调用模型', async () => {
+  let calls = 0
+  const record = await answerQuestion('云函数需要配置哪些环境变量？', {
+    index: buildIndex(), context: { maxChars: 0 },
+    settings: { ...config.llm, apiKey: 'test-key' },
+    transport: async () => { calls += 1; throw new Error('unexpected-model-call') }
+  })
+  assert.equal(record.retrieval.sufficient, true)
+  assert.equal(record.context.used.length, 0)
+  assert.equal(record.llm.code, 'insufficient-context')
+  assert.equal(calls, 0)
+})
+
+test('T28 空模型响应：保留每次失败的finish_reason和用量，不保存推理内容', async () => {
+  let calls = 0
+  const record = await answerQuestion('问题', {
+    mode: 'direct', index: buildIndex(),
+    settings: { ...config.llm, apiKey: 'test-key', baseUrl: 'https://example.com/v1', model: 'test-model', mode: 'chat' },
+    transport: async () => {
+      calls += 1
+      return { choices: [{ finish_reason: 'length', message: { content: '', reasoning_content: 'private-reasoning' } }], usage: { prompt_tokens: 5, completion_tokens: 1200, total_tokens: 1205 } }
+    }
+  })
+  assert.equal(record.ok, false)
+  assert.equal(calls, 3)
+  assert.equal(record.llm.responseMeta.finishReason, 'length')
+  assert.equal(record.llm.responseMeta.usage.totalTokens, 1205)
+  assert.equal(record.llm.retry.failures.length, 2)
+  assert.equal(record.llm.retry.failures[0].responseMeta.usage.totalTokens, 1205)
+  assert.ok(!JSON.stringify(record.llm.responseMeta).includes('private-reasoning'))
+})
+
+test('T29 固定接口问法可检索端点，密钥禁入Git事实包含在实际上下文', () => {
+  const index = buildIndex()
+  const endpoint = search('羽友的 AI 接入用的是哪个接口？', index)
+  assert.equal(endpoint.sufficient, true)
+  assert.ok(buildContext(endpoint.top).contextText.includes('/v1/responses'))
+  const secret = buildContext(search('API Key 应该配置在哪里？哪些地方绝对不能出现？', index).top)
+  assert.ok(secret.contextText.includes('不得提交到 Git'))
+})

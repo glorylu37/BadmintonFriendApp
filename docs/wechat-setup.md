@@ -38,7 +38,7 @@ AI_API_KEY=<zrocode 控制台生成的密钥>
 AI_MODEL=auto
 ```
 
-当前版本固定使用 zrocode Responses API。`AI_MODEL=auto` 时，云函数先用密钥请求 `https://zrocode.cc/v1/models`，自动选择第一个非 embedding、非语音/图片模型，再请求 `https://zrocode.cc/v1/responses`，不需要手动查看模型 ID。旧环境变量 `AI_API_MODE` 会被忽略，无需配置。`AI_PROVIDER` 也无需配置，程序固定使用 zrocode。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
+当前版本固定使用 zrocode Responses API。`AI_MODEL=auto` 时，云函数先用密钥请求 `https://zrocode.cc/v1/models`，自动选择第一个非 embedding、非语音/图片模型，再请求 `https://zrocode.cc/v1/responses`，不需要手动查看模型 ID。旧环境变量 `AI_API_MODE` 会被忽略，无需配置。`AI_PROVIDER` 也无需配置，程序固定使用 zrocode。不要把 API Key 填到小程序前端、`project.config.json` 或聊天中，也不得提交到 Git、写入日志或截图。保存后右键 `generateTrainingPlan`，选择“上传并部署：云端安装依赖”。
 
 当前实测 `/v1/models` 和 `/v1/responses` 会在缺少或错误密钥时立即返回鉴权错误；`/v1/chat/completions` 在当前中转站配置下长时间无响应，因此固定使用 Responses。没有有效 Key 时不能验证模型权限。模型 ID 必须使用 zrocode 控制台的准确值，不要自行猜测。曾在聊天里发送过的密钥应撤销换新，不再发送密钥截图。
 

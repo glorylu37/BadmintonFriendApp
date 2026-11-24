@@ -48,6 +48,30 @@ function checkCitations(answer, sources) {
   return { ok: invalid.length === 0 && details.filter(d => d.cited).every(d => d.supports), invalid, details, cited }
 }
 
+function insufficientAnswer(question) {
+  const text = String(question || '')
+  if (/(?:用药|吃药|药物|药剂|药品|止痛药|诊断|治疗|膝盖疼|疼痛)/.test(text)) {
+    return {
+      answer: '此问题涉及医疗诊断或用药，超出羽友小程序问答范围；知识库不提供医学依据，因此不能给出用药建议。',
+      citations: [], sufficient: false,
+      missingInfo: '如需了解羽友的功能、使用方式或 AI 接入，请提出相关问题'
+    }
+  }
+  if (/(?:它的|他的|她的|那个东西|这个东西|什么时候更新|何时更新)/.test(text)
+    && !/(?:功能|版本|资料|知识库|页面|云函数|规则|报告)/.test(text)) {
+    return {
+      answer: '资料不足：问题中的指代不清，无法确定你问的是哪个功能或资料。',
+      citations: [], sufficient: false,
+      missingInfo: '请说明具体的功能、资料或版本，以及你想了解的更新时间'
+    }
+  }
+  return {
+    answer: '资料不足：知识库中没有检索到足以回答该问题的片段，未调用模型，也不编造答案。',
+    citations: [], sufficient: false,
+    missingInfo: '请提供更具体的问题，或补充相关资料后再试'
+  }
+}
+
 async function answerQuestion(question, options = {}) {
   const started = Date.now()
   const mode = options.mode === 'direct' ? 'direct' : 'rag'
@@ -64,11 +88,13 @@ async function answerQuestion(question, options = {}) {
     retrieval = search(question, index, options.retrieve)
     contextBuild = buildContext(retrieval.top, options.context)
     // 检索结果不足（无候选，或融合分数低于阈值、关键词覆盖过低）时直接返回资料不足提示，不调用模型。
-    if (!retrieval.sufficient) {
+    if (!retrieval.sufficient || !contextBuild.isSufficient) {
       record.retrieval = retrieval
       record.context = contextBuild
-      record.answer = { answer: '资料不足：知识库中没有检索到足以回答该问题的片段，未调用模型，也不编造答案。', citations: [], sufficient: false, missingInfo: '更具体的问题，或补充相应资料后再试' }
-      record.llm = { ok: false, code: 'insufficient-context', message: `检索不足（best=${retrieval.best}, 关键词覆盖=${retrieval.bestKeywordCoverage}, 阈值 score≥${retrieval.minScore} 且覆盖≥${retrieval.minKeywordCoverage}）`, offline: false }
+      record.answer = insufficientAnswer(question)
+      record.llm = { ok: false, code: 'insufficient-context', message: contextBuild.isSufficient
+        ? `检索不足（best=${retrieval.best}, 关键词覆盖=${retrieval.bestKeywordCoverage}, 阈值 score≥${retrieval.minScore} 且覆盖≥${retrieval.minKeywordCoverage}）`
+        : '上下文预算内没有可用来源，未调用模型。', offline: false }
       record.durationMs = Date.now() - started
       return { ok: true, ...record }
     }
@@ -94,7 +120,7 @@ async function answerQuestion(question, options = {}) {
     const retryFailures = []
     for (let attempt = 0; !result.ok && result.code === 'ai-invalid-response'
       && options.retryInvalidResponse !== false && attempt < 2; attempt += 1) {
-      retryFailures.push({ code: result.code, message: result.message })
+      retryFailures.push({ code: result.code, message: result.message, responseMeta: result.responseMeta || null })
       result = await callModel({ prompt, settings, transport: options.transport, requireCitations, sources })
     }
     if (retryFailures.length) result = { ...result, retry: { attempted: true, attempts: retryFailures.length, failures: retryFailures } }
@@ -111,4 +137,4 @@ async function answerQuestion(question, options = {}) {
   return { ok: true, ...record }
 }
 
-module.exports = { answerQuestion, prepareKnowledge, loadKnowledge, checkCitations }
+module.exports = { answerQuestion, prepareKnowledge, loadKnowledge, checkCitations, insufficientAnswer }
