@@ -126,9 +126,9 @@ table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-head
 <p>程序预设的是工具白名单、Schema、权限、超时、步数、总时限和最终字段检查；模型决定下一次调用及其参数、是否请求保存以及何时结束。提示词要求先读取再统计，程序状态检查防止使用未读取记录。</p><p><b>输入与预期：</b>目标为“统计最近训练记录并在同意后保存”，四条样例预期平均分为74.5、71.25、67.5，综合71.08；首末变化14、14、11，综合13；最弱项为回位恢复；证据为R001-R004。</p>
 
 <h3>2.2 工具接口与参数约束</h3>${table(['工具','输入Schema','返回与错误','副作用/限制'], [
-  ['read_training_records','accountId=demo-user；limit为1-30整数；from/to为YYYY-MM-DD','records、count、evidenceIds；tool-invalid-arguments、tool-access-denied、tool-no-data','只读固定样例文件；最长2秒；可重复调用不产生修改'],
-  ['calculate_training_summary','recordIds为1-30个不重复字符串，且必须来自最近一次读取结果','summaryId、recordCount、averages、change、weakestMetric、evidenceIds；tool-invalid-arguments、tool-state-not-ready','只读内存状态；最长2秒；重复调用结果稳定'],
-  ['save_training_summary','summaryId为12位十六进制；format=json','path、bytes；confirmation-required、confirmation-declined、confirmation-timeout、duplicate-save','需确认；确认最长30秒，执行等待2秒；同任务同摘要不重复写入']
+  ['read_training_records','accountId 必填，字符串 demo-user<br>limit 可选，1-30 的整数<br>from、to 可选，YYYY-MM-DD 字符串','records、count、evidenceIds；tool-invalid-arguments、tool-access-denied、tool-no-data','只读固定样例文件；最长2秒；可重复调用不产生修改'],
+  ['calculate_training_summary','recordIds 必填，为 1-30 个不重复字符串的数组，元素须来自最近一次读取结果','summaryId、recordCount、averages、change、weakestMetric、evidenceIds；tool-invalid-arguments、tool-state-not-ready','只读内存状态；最长2秒；重复调用结果稳定'],
+  ['save_training_summary','summaryId 必填，12 位十六进制字符串<br>format 必填，字符串 json','path、bytes；confirmation-required、confirmation-declined、confirmation-timeout、duplicate-save','需确认；确认最长30秒，执行等待2秒；同任务同摘要不重复写入']
 ])}
 <p>工具分发通过名称白名单查找处理器，不能把模型返回的名称当作JavaScript函数名执行。所有参数在处理器内再次验证，输出路径使用目录内的路径解析检查。</p>
 
@@ -139,6 +139,7 @@ table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-head
 <h3 class="pagebreak">2.5 失败处理与可观测性</h3><ul><li>参数错误和未知工具：拒绝执行，把错误码回传模型。</li><li>工具异常：记录 <code>tool-exception</code>，允许模型在剩余步数内修正。T07实际模拟处理器抛错，并断言错误已回传。</li><li>超时：HTTPS停止本地等待不能撤销服务端推理；同步文件操作不能强制抢占。写工具超时会停止任务，不再向模型开放重试。</li><li>确认拒绝或超时：不保存。保存前再次检查取消信号，迟到的同意不会写入；日志记录确认请求和决定。</li><li>日志保留脱敏样例、统计值与工具结果；遮挡密钥、鉴权值及绝对本地路径。重新读取后旧统计失效。</li></ul><p><b>确认方式：</b><code>npm run exp6:live</code>默认在执行前展示影响并询问yes；流水线为复现显式传入<code>--confirm=yes</code>，表示操作者事先允许本次演示摘要写入。同意、拒绝和超时的分支由测试替身验证。</p>
 
 <h3>2.6 测试与结果分析</h3><p>正常任务实际调用模型和工具；异常、边界及确认分支由测试替身触发。下表实际行为由日志3中对应断言验证，逐项通过状态从命令输出读取。</p>${table(['情况','输入/触发','预期行为','实际结果','判断依据'], scenarioRows)}<p>Agent测试${esc(passCount)}/${esc(testCount)}项通过；既有原生项目测试${esc(nativePass)}/${esc(nativeCount)}项通过。直接工具探针结果如下：</p>${table(['编号','输入','状态','结果摘要'], probeRows)}<div class="note"><b>真实模型运行：</b>${live ? `状态为 ${esc(liveState)}，耗时 ${esc(live.durationMs)} ms，步骤 ${esc(live.steps)}；报告中的统计摘要来自程序工具结果，模型只负责选择调用和组织最终文字。` : '未找到真实模型运行结果，不能把离线测试当作真实模型证据。'}</div>
+<p>源码及运行说明位于封面所列提交的 <code>agent/</code>，测试见 <code>agent/tests.js</code>，运行说明见 <code>agent/README.md</code>。从项目根目录执行 <code>npm run exp6:all</code> 可复现实验。</p>
 
 <h2>3. 操作记录</h2><p>以下编号与原始日志文件一一对应，原始日志由脚本写入。下方展示本轮结构化摘要，完整调用与结果可通过任务编号核对。</p>${table(['编号','操作与证据'], [
   ['日志1','工具直接探针：正确读取、越权账号和未知工具；证据为 <code>运行证据/direct-tool-probe.json</code>。'],

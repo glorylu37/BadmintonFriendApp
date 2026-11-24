@@ -10,6 +10,7 @@ const { validateVideo } = require(path.join(mp, 'utils/validation'))
 const { createFallbackAnalysis, normalizeShuttlePoseReview } = require(path.join(mp, 'utils/analysis-adapter'))
 const { validPlan } = require(path.join(mp, 'utils/training-plan'))
 const { generate, compactReport, requestJson, isAllowedHost, safeAiFailureCode, settingsFromEnv, completionEndpoint, modelsEndpoint, isAutoModel, chooseModel, responseText } = require('../cloudfunctions/generateTrainingPlan/service')
+const { generateTrainingPlan, settingsFromCloudEnv } = require('../exp8/service')
 const clone = value => JSON.parse(JSON.stringify(value))
 const file = { tempFilePath: 'wxfile://training.mp4', size: 1024 * 1024, duration: 15 }
 const meta = validateVideo(file).meta
@@ -198,6 +199,102 @@ test('TC17 重测或清空后旧AI响应不能污染新页面', async () => {
   page.setData({ result: report }); page.requestAiPlan(report); page.retry(); resolve({ plan }); await flush()
   assert.equal(page.data.result, null); assert.equal(page.data.status, 'idle'); assert.equal(page.data.trainingPlan, null)
 })
+for (const [firstReply, secondReply] of [[0, 1], [1, 0]]) {
+  test(`TC17-${firstReply + 1} 实验8两份报告交错生成（${firstReply === 0 ? '旧任务先返回' : '新任务先返回'}）`, async t => {
+    const h = harness()
+    const requests = []
+    h.wx.getDeviceInfo = () => ({ platform: 'devtools' })
+    h.wx.setStorageSync('bf_exp8_local_mode', true)
+    h.wx.chooseVideo = options => options.success(file)
+    h.wx.request = options => {
+      assert.equal(options.url, 'http://127.0.0.1:4188/api/training-plan')
+      const request = { data: clone(options.data), success: options.success, aborts: 0 }
+      requests.push(request)
+      // 记录取消，同时让测试可以模拟已经在途的迟到回调。
+      return { abort() { request.aborts += 1 } }
+    }
+    const page = h.page()
+    page.onShow()
+    assert.equal(page.data.trainingMode, 'local')
+    const setMinutes = value => page.editConstraint({ currentTarget: { dataset: { field: 'minutesPerSession' } }, detail: { value } })
+
+    page.chooseVideo()
+    await flush()
+    const oldReportId = page.data.result.id
+    setMinutes('12')
+    page.retryAi()
+    assert.equal(page.data.aiStatus, 'loading')
+
+    page.retry()
+    page.chooseVideo()
+    await flush()
+    h.wx.chooseMessageFile = options => options.success({ tempFiles: [{ path: 'fixture.json', size: 256 }] })
+    h.wx.getFileSystemManager = () => ({
+      readFile: options => options.success({ data: JSON.stringify({ ...pose, _synthetic: true, confidence: 0.3 }) })
+    })
+    page.importPoseJson()
+    const newReportId = page.data.result.id
+    setMinutes('18')
+    page.retryAi()
+
+    assert.equal(requests.length, 2)
+    const [oldRequest, newRequest] = requests
+    assert.notEqual(oldReportId, newReportId)
+    assert.equal(oldRequest.data.report.id, oldReportId)
+    assert.equal(newRequest.data.report.id, newReportId)
+    assert.notEqual(oldRequest.data.taskId, newRequest.data.taskId)
+    assert.ok(oldRequest.data.taskId.startsWith(`${oldReportId}-`))
+    assert.ok(newRequest.data.taskId.startsWith(`${newReportId}-`))
+    assert.equal(oldRequest.aborts, 1)
+    assert.equal(newRequest.aborts, 0)
+    assert.deepEqual(requests.map(request => request.data.report.source), ['demo', 'course-fixture'])
+    assert.deepEqual(requests.map(request => request.data.report.scores.map(score => score.value)), [[68, 64, 62], [80, 72, 64]])
+    assert.deepEqual(requests.map(request => request.data.constraints.minutesPerSession), [12, 18])
+
+    const settings = settingsFromCloudEnv({})
+    const responses = await Promise.all(requests.map(request => generateTrainingPlan(request.data, {
+      settings, transport: () => assert.fail('规则降级不应调用模型')
+    })))
+    assert.deepEqual(responses.map(response => response.taskId), requests.map(request => request.data.taskId))
+    assert.deepEqual(responses.map(response => response.status), ['rule-fallback', 'rule-fallback'])
+    assert.deepEqual(responses.map(response => response.calls), [0, 0])
+    assert.deepEqual(responses.map(response => response.plan.sessions[0].duration), ['12分钟', '18分钟'])
+
+    const states = []
+    function assertActiveReport(phase, settled) {
+      const { result, aiStatus, constraints, trainingPlan } = page.data
+      assert.equal(result.id, newReportId)
+      assert.deepEqual(clone(result.scores).map(score => score.value), [80, 72, 64])
+      assert.equal(constraints.minutesPerSession, '18')
+      assert.equal(aiStatus, settled ? 'rule-fallback' : 'loading')
+      assert.equal(result.aiTaskId, settled ? newRequest.data.taskId : '')
+      assert.deepEqual(clone(result.trainingPlan), settled ? responses[1].plan : null)
+      assert.equal(trainingPlan && trainingPlan.sessions[0].duration, settled ? '18分钟' : null)
+      states.push({ phase, reportId: result.id, status: aiStatus, taskId: result.aiTaskId, duration: trainingPlan && trainingPlan.sessions[0].duration })
+    }
+    assertActiveReport('两请求已发出', false)
+    requests[firstReply].success({ data: responses[firstReply] })
+    await flush()
+    assertActiveReport('收到第一次回调', firstReply === 1)
+    requests[secondReply].success({ data: responses[secondReply] })
+    await flush()
+    assertActiveReport('收到第二次回调', true)
+
+    page.confirmResult()
+    const saved = h.storage.loadReportHistory()
+    assert.equal(saved.length, 1)
+    assert.equal(saved[0].id, newReportId)
+    assert.equal(saved[0].aiTaskId, newRequest.data.taskId)
+    assert.deepEqual(clone(saved[0].trainingPlan), responses[1].plan)
+    t.diagnostic(JSON.stringify({
+      requests: requests.map(({ data, aborts }, index) => ({ taskId: data.taskId, reportId: data.report.id, source: data.report.source,
+        scores: data.report.scores.map(score => score.value), minutes: data.constraints.minutesPerSession, aborts,
+        serviceStatus: responses[index].status, modelCalls: responses[index].calls })),
+      responseOrder: [firstReply, secondReply].map(index => responses[index].taskId),
+      states, saved: { count: saved.length, reportId: saved[0].id, taskId: saved[0].aiTaskId }
+    }))
+  })
+}
 test('TC18 清空缓存恢复初始状态；读取损坏历史不崩溃', () => {
   const h = harness(), page = h.page(); h.storage.saveReport({ ...createFallbackAnalysis(meta), confirmed: true }); page.onShow(); page.clearCache()
   assert.equal(page.data.status, 'idle'); assert.equal(h.storage.loadLastReport(), null); assert.equal(h.storage.loadReportHistory().length, 0)
