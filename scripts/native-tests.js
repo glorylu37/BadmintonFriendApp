@@ -33,11 +33,17 @@ function loader(globals = {}, stubs = {}) {
   }
   return load
 }
-function harness(cloudCall) {
+function harness(cloudCall, options = {}) {
+  const trainingPlanMode = options.trainingPlanMode || 'legacy'
   const memory = new Map(), app = { globalData: { userProfile: { nickname: '羽球新人', level: '待测评', tags: ['等待首次测评'] } } }, toasts = []
   const wx = { getStorageSync: key => memory.has(key) ? clone(memory.get(key)) : '', setStorageSync: (key, value) => memory.set(key, clone(value)), removeStorageSync: key => memory.delete(key), showToast: info => toasts.push(info.title), showModal: info => info.success({ confirm: true }), switchTab() {}, reLaunch() {}, chooseVideo() {} }
   let definition
-  const load = loader({ wx, getApp: () => app, Page: value => { definition = value } }, cloudCall ? { '../../utils/cloud': { callCloud: cloudCall } } : {})
+  const stubs = {
+    // Keep existing page tests independent from the production default mode.
+    './config': { cloudEnvId: 'test-env', trainingPlanMode }
+  }
+  if (cloudCall) stubs['../../utils/cloud'] = { callCloud: cloudCall }
+  const load = loader({ wx, getApp: () => app, Page: value => { definition = value } }, stubs)
   const storage = load(path.join(mp, 'utils/storage.js'))
   storage.saveSession({ id: 'demo-user', role: 'user' })
   function page(name = 'assessment') {
@@ -353,6 +359,53 @@ test('TC23 原生页面完整选择→校验→AI→确认→缓存→重新进�
   assert.equal(h.storage.loadReportHistory().length, 1); assert.match(page.data.cloudMessage, /云端均已保存/)
   assert.equal(calls.filter(name => name === 'generateTrainingPlan').length, 1)
   const restored = h.page(); restored.onShow(); assert.equal(restored.data.restored, true); assert.equal(restored.data.trainingPlan.sessions.length, 2)
+})
+test('TC23A cloud-v2 正常入口编辑→生成→确认→恢复保留任务与V2计划（模拟云响应）', async () => {
+  const calls = []
+  const modelPlan = {
+    disposition: 'recommend', summary: '合成样例优先练习回位恢复', priority: '回位恢复', weeklyGoal: '每周3天，每次25分钟',
+    sessions: ['前后回位', '左右回位'].map(name => ({ name, duration: '25分钟', sets: '2组', rest: '1分钟', steps: ['低强度关节热身', '小步移动后回到起点', '慢走整理'] })),
+    safety: '不适时立即停止', evidence: ['score:timing', 'score:chain', 'score:recovery'], limitations: ['仅基于合成样例，未分析视频']
+  }
+  let modelCalls = 0
+  const h = harness(async (name, data) => {
+    calls.push({ name, data: clone(data) })
+    if (name === 'generateTrainingPlanV2') return generateTrainingPlan(data, {
+      settings: settingsFromCloudEnv({ EXP8_AI_API_KEY: 'test-only' }),
+      async transport() { modelCalls += 1; return { ...response(JSON.stringify(modelPlan)), model: 'fixture-model' } }
+    })
+    assert.equal(name, 'saveAssessment')
+    return { ok: true }
+  }, { trainingPlanMode: 'cloud-v2' })
+  h.wx.chooseVideo = options => options.success(file)
+  h.wx.chooseMessageFile = options => options.success({ tempFiles: [{ path: 'fixture.json', size: 512 }] })
+  h.wx.getFileSystemManager = () => ({ readFile: options => options.success({ data: JSON.stringify(require('../exp8/course-fixture.json')) }) })
+  const page = h.page(); page.onShow(); page.chooseVideo(); await flush()
+  assert.equal(page.data.trainingMode, 'cloud-v2')
+  assert.equal(page.data.status, 'success'); assert.equal(page.data.aiStatus, 'idle')
+  assert.equal(calls.length, 0)
+  page.importPoseJson()
+  assert.equal(page.data.result.source, 'course-fixture')
+  page.editConstraint({ currentTarget: { dataset: { field: 'minutesPerSession' } }, detail: { value: '25' } })
+  page.retryAi(); await flush()
+  assert.equal(modelCalls, 1); assert.equal(page.data.aiStatus, 'success')
+  assert.equal(page.data.trainingPlan.schemaVersion, 2)
+  assert.equal(page.data.trainingPlan.priority, '回位恢复')
+  assert.equal(page.data.result.aiModel, 'fixture-model')
+  const request = calls[0].data, taskId = page.data.result.aiTaskId
+  assert.equal(request.taskId, taskId)
+  assert.equal(request.report.id, page.data.result.id)
+  assert.equal(request.constraints.minutesPerSession, 25)
+  assert.equal(h.storage.loadLastReport(), null)
+  page.confirmResult(); page.confirmResult(); await flush()
+  assert.deepEqual(calls.map(call => call.name), ['generateTrainingPlanV2', 'saveAssessment'])
+  assert.equal(h.storage.loadReportHistory().length, 1)
+  assert.match(page.data.cloudMessage, /云端均已保存/)
+  const restored = h.page(); restored.onShow()
+  assert.equal(restored.data.trainingMode, 'cloud-v2'); assert.equal(restored.data.restored, true)
+  assert.equal(restored.data.result.aiTaskId, taskId)
+  assert.equal(restored.data.trainingPlan.schemaVersion, 2)
+  assert.deepEqual(clone(restored.data.result.trainingPlan), clone(h.storage.loadLastReport().trainingPlan))
 })
 test('TC24 原生页面导入非法姿态JSON不覆盖当前报告', () => {
   const h = harness(), page = h.page(), report = createFallbackAnalysis(meta)
