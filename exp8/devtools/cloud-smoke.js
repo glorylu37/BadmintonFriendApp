@@ -65,10 +65,15 @@ async function run() {
     throw new Error(`等待${description}超时`)
   }
   async function show(route, restart = false) {
-    await evaluate((target, restart) => {
-      wx[restart ? 'reLaunch' : 'switchTab']({ url: `/${target}` })
-      return true
-    }, route, restart)
+    await evaluate((target, restart) => new Promise((resolve, reject) => {
+      // The old page may have the same route. Wait for navigation before
+      // checking it, otherwise a late reLaunch discards the new test task.
+      wx[restart ? 'reLaunch' : 'switchTab']({
+        url: `/${target}`,
+        success: () => resolve(true),
+        fail: () => reject(new Error('navigation-failed'))
+      })
+    }), route, restart)
     return until(read, state => state.route === route, '页面打开')
   }
   async function picture(name, scrollTop) {
