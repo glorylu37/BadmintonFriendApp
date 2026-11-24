@@ -53,8 +53,9 @@ function main() {
   const nativeLog = readText('04-native-tests.log')
   const checkLog = readText('05-native-check.log')
   const wechatLog = readText('06-wechat-check.log')
-  const commit = git(['log', '-1', '--format=%H', '--', 'agent', 'scripts/exp6-pipeline.js', 'scripts/exp6-report.js'])
-  const dirty = Boolean(git(['status', '--porcelain', '--', 'agent', 'scripts/exp6-pipeline.js', 'scripts/exp6-report.js']))
+  const sourcePaths = ['agent', 'scripts/exp6-pipeline.js']
+  const commit = git(['log', '-1', '--format=%H', '--', ...sourcePaths])
+  const dirty = Boolean(git(['status', '--porcelain', '--', ...sourcePaths]))
   const remote = git(['remote', 'get-url', 'origin'])
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
   const testCount = (testLog.match(/ℹ tests (\d+)/) || [])[1] || '未取得'
@@ -66,6 +67,11 @@ function main() {
   const liveState = live ? `${live.status} / ${live.reason}` : '未生成'
   const events = liveLog.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line))
   if (!live || live.status !== 'completed' || live.taskId !== liveId || !events.length || events.at(-1).status !== 'completed' || events.some(event => event.taskId !== liveId)) throw new Error('当前真实模型运行未完成或证据不一致，不能生成完成报告')
+  const runAt = new Date(events[0].at)
+  if (events[0].kind !== 'run-started' || !Number.isFinite(runAt.getTime())) throw new Error('真实运行的开始时间缺失')
+  const runTime = new Intl.DateTimeFormat('sv-SE', {
+    dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Shanghai'
+  }).format(runAt)
   if (String(passCount) !== String(testCount) || testCount === '未取得' || String(nativePass) !== String(nativeCount) || nativeCount === '未取得') throw new Error('测试证据缺失或并非全部通过')
   if (![testLog, nativeLog, checkLog, wechatLog].every(log => /退出码 0/.test(log))) throw new Error('检查日志未证明成功，不能生成完成报告')
   const logSummary = events.filter(event => !['model-request', 'model-response'].includes(event.kind)).map(event => {
@@ -105,7 +111,7 @@ function main() {
 table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-header-group}.flow-return{text-align:center;color:#1d4f80;background:#f5faff;border:1px solid #8fb0cc;padding:2mm}
 .code{page-break-inside:avoid}td:first-child{white-space:nowrap}p,li{orphans:2;widows:2}
 </style></head><body>
-<div class="cover"><h1>实验6：工具调用、Agent 与 Harness 实现</h1>${table(['班级','学号','姓名','日期'], [['24软件工程2班','24111302104','卢贵余',today]])}<table>${[
+<div class="cover"><h1>实验6：工具调用、Agent 与 Harness 实现</h1>${table(['班级','学号','姓名','报告更新日期'], [['24软件工程2班','24111302104','卢贵余',today]])}<table>${[
     ['个人软件','羽友 BadmintonFriendApp（原生微信小程序）'],
     ['仓库', remote || 'https://github.com/glorylu37/BadmintonFriendApp'],
     ['Commit', `${commit.slice(0, 7) || '未取得'}${dirty ? ' + 本地未提交修复' : ''}`],
@@ -136,7 +142,7 @@ table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-head
 
 <h2>3. 操作记录</h2><p>以下编号与原始日志文件一一对应，原始日志由脚本写入。下方展示本轮结构化摘要，完整调用与结果可通过任务编号核对。</p>${table(['编号','操作与证据'], [
   ['日志1','工具直接探针：正确读取、越权账号和未知工具；证据为 <code>运行证据/direct-tool-probe.json</code>。'],
-  ['日志2',`真实模型Agent：本轮任务<code>${esc(liveId)}</code>；运行证据中同任务的.jsonl和-result.json，最新指针为latest-run.json。`],
+  ['日志2',`真实模型于 ${esc(runTime)}（北京时间）运行，任务 <code>${esc(liveId)}</code>。运行证据中同任务的.jsonl和-result.json相互对应，索引见latest-run.json。`],
   ['日志3','Agent与Harness测试：<code>npm run exp6:test</code>；覆盖正常、参数、异常、限时、确认和最终结果校验。'],
   ['日志4','原生项目回归：<code>npm test</code>；保留实验4/5功能边界。'],
   ['日志5','源码与微信模板检查：<code>npm run check</code>、<code>npm run check:wechat</code>。'],
