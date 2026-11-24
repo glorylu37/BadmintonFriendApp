@@ -199,8 +199,15 @@ async function run() {
     evidence.realModelVerified = !rulesOnly
   } catch (error) {
     failure = error
-    const code = /^[a-z0-9-]+$/.test(error.message) ? error.message : error.code === 'ERR_ASSERTION' ? 'assertion-failed' : 'automation-failed'
-    evidence.checks.push({ step, status: 'failed', code })
+    const waitTimeout = /^等待[^\r\n]{1,40}超时$/.test(error.message)
+    const code = /^[a-z0-9-]+$/.test(error.message) ? error.message : error.code === 'ERR_ASSERTION' ? 'assertion-failed' : waitTimeout ? 'automation-wait-timeout' : 'automation-failed'
+    const check = { step, status: 'failed', code }
+    if (waitTimeout) check.reason = error.message
+    // Capture only public page fields before restoring the isolated account.
+    if (mini && setupStarted) {
+      try { check.page = await read() } catch (_) {}
+    }
+    evidence.checks.push(check)
   } finally {
     if (mini && setupStarted) {
       try {
