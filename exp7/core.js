@@ -33,10 +33,12 @@ function scopeError(input) {
 }
 function fallbackPlan(input, reason = 'confidence-low') {
   const minutes = Math.min(20,input.constraints.minutesPerSession)
+  const gentleMovement = input.constraints.equipment.some(item => /球拍|racket/i.test(item))
+    ? '轻柔无球挥拍，保持舒适节奏' : '轻柔徒手挥臂，保持舒适节奏'
   return { summary: '资料可靠性不足，本次仅提供通用低强度热身，不据此判断真实动作弱项。', priority: '基础热身',
     weeklyGoal: '待补充可靠测评后再制定个性化计划；当前每次活动不超过' + minutes + '分钟。',
     sessions: [
-      { name: '通用热身（可选一天）', duration: minutes + '分钟', sets: '1组', rest: '按舒适程度休息', steps: ['缓慢步行和关节活动', '轻柔无球挥拍，保持舒适节奏', '放慢节奏完成整理，出现不适立即停止'] },
+      { name: '通用热身（可选一天）', duration: minutes + '分钟', sets: '1组', rest: '按舒适程度休息', steps: ['缓慢步行和关节活动', gentleMovement, '放慢节奏完成整理，出现不适立即停止'] },
       { name: '轻活动与复拍准备（可选一天）', duration: minutes + '分钟', sets: '1组', rest: '按需休息', steps: ['做低强度关节活动', '检查光线、机位和身体完整入镜', '整理放松，准备重新测评'] }
     ], safety: '出现疼痛、眩晕或明显不适立即停止，并咨询专业人员。', evidence: input.assessment.evidence.slice(),
     limitations: ['规则降级，未调用模型。', '输入为合成样例或低置信度数据，不证明视频动作缺陷。'], fallbackReason: reason }
@@ -84,7 +86,9 @@ async function generateV2(raw, options = {}) {
       'safety-missing': '缺少根对象的 safety 字符串；必须填写训练安全提醒',
       'chain-terminology-mismatch': '指标标准名称为“发力链”，请修正计划中的错误写法'
     }
-    correction = check.errors.map(code => correctionMessages[code] || code).join('、')
+    correction = check.errors.map(code => code.startsWith('unavailable-resources:shuttle')
+      ? code + '；输入未列出羽毛球，请改为无球练习，移除抛球、自抛自击、颠球和接球等步骤'
+      : correctionMessages[code] || code).join('、')
   }
   return {ok:false,version:'v2',status:'error',code:'ai-invalid-response',message:'模型结果未通过基础检查，暂不展示建议。请调整输入后重试。检查项：'+correction,
     ...aggregate(attempts),attempts,events,durationMs:Date.now()-start}

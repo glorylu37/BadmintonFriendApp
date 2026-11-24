@@ -80,12 +80,12 @@ test('T20 HTTP malformed and invalid request are handled without API',async()=>{
 test('T21 unavailable partner, machine, wall and jump rope are rejected',()=>{
   const p=goodPlan()
   p.sessions[0].steps[1]='搭档或发球机送球后回位'
-  assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:partner,shuttle-machine/)
+  assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:shuttle,partner,shuttle-machine/)
   p.sessions[0].steps[1]='对墙轻击球和跳绳'
   assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:wall,jump-rope/)
 })
 test('T22 listed resources allow corresponding exercise',()=>{
-  const i=base();i.constraints.equipment.push('搭档','发球机')
+  const i=base();i.constraints.equipment.push('羽毛球','搭档','发球机')
   const p=goodPlan(i);p.sessions[0].steps[1]='搭档或发球机送球后回位'
   assert.equal(validatePlan(p,i).ok,true)
 })
@@ -134,5 +134,64 @@ test('T27 E03 terminology error prompts one correction and preserves literal evi
   const rejected=await generateV2(input,{settings,transport:async()=>payload(typo)})
   assert.equal(rejected.code,'ai-invalid-response')
   assert.equal(rejected.calls,2)
+})
+
+test('T28 unlisted shuttle is rejected for toss and hit exercises',()=>{
+  const p=goodPlan()
+  p.sessions[0].steps[1]='对空轻抛球后挥拍击球'
+  assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:shuttle/)
+  p.sessions[0].steps[1]='持拍无球挥拍练习'
+  assert.equal(validatePlan(p,base()).ok,true)
+  p.sessions[0].steps[1]='原地自抛轻击练习'
+  assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:shuttle/)
+  const racketOnly=base();racketOnly.constraints.equipment=['羽毛球拍','空地']
+  assert.match(validatePlan(p,racketOnly).errors.join(','),/unavailable-resources:shuttle/)
+})
+
+test('T29 listed shuttle permits shuttle exercises',()=>{
+  const i=base();i.constraints.equipment.push('羽毛球')
+  const p=goodPlan(i);p.sessions[0].steps[1]='对空轻抛球后挥拍击球'
+  assert.equal(validatePlan(p,i).ok,true)
+})
+
+test('T30 shuttle dependency permits one correction and rejects persistent failure',async()=>{
+  let n=0
+  const r=await generateV2(base(),{settings,transport:async()=>{
+    const p=goodPlan();if(++n===1)p.sessions[0].steps[1]='原地自抛轻击练习'
+    return payload(p)
+  }})
+  assert.equal(r.status,'model');assert.equal(r.calls,2)
+  assert.match(r.attempts[1].prompt.user,/输入未列出羽毛球/)
+  const rejected=await generateV2(base(),{settings,transport:async()=>{
+    const p=goodPlan();p.sessions[0].steps[1]='持拍对空自抛自击';return payload(p)
+  }})
+  assert.equal(rejected.code,'ai-invalid-response');assert.equal(rejected.calls,2)
+})
+
+test('T31 metric and no-ball exercises do not require a shuttle',()=>{
+  const p=goodPlan();p.sessions[0].name='击球时机练习';p.sessions[0].steps[1]='模拟击球时机，无球挥拍练习'
+  assert.equal(validatePlan(p,base()).ok,true)
+})
+
+test('T32 fallback uses equipment that is actually listed',()=>{
+  const i=base();i.constraints.equipment=[]
+  const withoutRacket=fallbackPlan(i)
+  assert.match(withoutRacket.sessions[0].steps[1],/徒手/)
+  assert.doesNotMatch(JSON.stringify(withoutRacket.sessions),/挥拍|抛球|自抛|颠球|接球/)
+  assert.match(fallbackPlan(base()).sessions[0].steps[1],/无球挥拍/)
+})
+
+test('T33 v2 prompt explicitly limits shuttle and racket dependent exercises',()=>{
+  const prompt=require('./config').prompts.v2
+  assert.match(prompt,/未列出羽毛球时只安排无球练习/)
+  assert.match(prompt,/未列出球拍时使用徒手练习/)
+})
+
+test('T34 optional mirror requires an explicitly listed mirror',()=>{
+  const input=base(),p=goodPlan(input)
+  p.sessions[0].steps[1]='对镜或空地对固定假想击球点做定时挥拍'
+  assert.deepEqual(validatePlan(p,input).errors,['unavailable-resources:mirror'])
+  input.constraints.equipment.push('全身镜')
+  assert.equal(validatePlan(p,input).ok,true)
 })
 

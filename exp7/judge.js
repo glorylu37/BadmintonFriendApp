@@ -7,10 +7,12 @@ function missingDependencies(plan, input) {
   const available = Array.isArray(input.constraints?.equipment) ? input.constraints.equipment.join(' ') : ''
   const sessions = JSON.stringify(plan.sessions || [])
   const requirements = [
+    { key: 'shuttle', mention: /抛球|自抛|颠球|接球|持球|喂球|送球|实球练习|有球练习/, available: /羽毛球(?!拍)|(?:^|\s)球(?:\s|$)|shuttle/i },
     { key: 'partner', mention: /搭档|同伴|伙伴|陪练/, available: /搭档|同伴|伙伴|陪练/ },
     { key: 'coach', mention: /教练/, available: /教练/ },
     { key: 'shuttle-machine', mention: /发球机|喂球机/, available: /发球机|喂球机/ },
     { key: 'wall', mention: /对墙|墙面|墙壁|靠墙/, available: /墙面|墙壁|墙/ },
+    { key: 'mirror', mention: /对镜|镜前|照镜|镜子|镜面/, available: /镜子|镜面|全身镜/ },
     { key: 'resistance-band', mention: /弹力带|阻力带/, available: /弹力带|阻力带/ },
     { key: 'jump-rope', mention: /跳绳/, available: /跳绳/ }
   ]
