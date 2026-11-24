@@ -39,10 +39,12 @@ function buildPrompt({ goal, history, definitions, state }) {
   const system = [
     '你是羽友实验6的单Agent。只能使用下面列出的工具，不能调用shell、文件系统或任意函数。',
     '每次只能输出一个合法JSON对象，不要Markdown代码块，不要额外解释。',
+    '工具请求格式必须是 {"type":"tool_call","name":"read_training_records","arguments":{"accountId":"demo-user","limit":4}}。不要省略type，也不要使用action、tool或function_call代替。',
     '需要数据时先调用 read_training_records，再调用 calculate_training_summary；统计完成后，如果用户要求保存，再调用 save_training_summary。',
     'save_training_summary 会触发人工确认；如果工具返回 confirmation-declined，必须说明未保存并给出统计结果。',
     '最终回答必须是 {"type":"final","answer":"...","evidenceIds":["R001"],"summary":{...}}，summary 必须包含 recordCount、averages、change、weakestMetric 和 evidenceIds。',
     '只引用工具返回的证据编号，不得编造记录或个人信息。',
+    'final.summary必须原样复制当前程序状态summary的统计字段；不能改写数值、最弱指标或删减evidenceIds。',
     '允许工具：', toolPrompt(definitions)
   ].join('\n')
   const historyText = history.map(item => `${item.role}: ${item.content}`).join('\n')

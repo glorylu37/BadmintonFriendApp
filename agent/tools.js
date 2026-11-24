@@ -78,7 +78,9 @@ function isObject(value) {
 }
 
 function isDate(value) {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
 function validateReadArgs(args) {
@@ -96,6 +98,7 @@ function validateReadArgs(args) {
 
 function validateCalculateArgs(args, records) {
   if (!isObject(args) || !Array.isArray(args.recordIds)) return error('tool-invalid-arguments', 'recordIds 必须是数组。')
+  if (Object.keys(args).some(key => key !== 'recordIds')) return error('tool-invalid-arguments', '统计工具不接受额外字段。')
   if (args.recordIds.length < 1 || args.recordIds.length > 30 || args.recordIds.some(id => typeof id !== 'string' || !id)) return error('tool-invalid-arguments', 'recordIds 必须包含1到30个非空字符串。')
   if (new Set(args.recordIds).size !== args.recordIds.length) return error('tool-invalid-arguments', 'recordIds 不能重复。')
   const known = new Set((records || []).map(record => record.id))
@@ -106,6 +109,7 @@ function validateCalculateArgs(args, records) {
 
 function validateSaveArgs(args) {
   if (!isObject(args) || typeof args.summaryId !== 'string' || typeof args.format !== 'string') return error('tool-invalid-arguments', 'summaryId 和 format 为必填字段。')
+  if (Object.keys(args).some(key => !['summaryId', 'format'].includes(key))) return error('tool-invalid-arguments', '保存工具不接受额外字段。')
   if (!/^[a-f0-9]{12}$/.test(args.summaryId) || args.format !== 'json') return error('tool-invalid-arguments', 'summaryId 或 format 不符合允许范围。')
   return { ok: true, value: { summaryId: args.summaryId, format: 'json' } }
 }
@@ -180,12 +184,34 @@ async function saveSummary(args, context = {}) {
   const summary = context.summary
   if (!summary || summary.summaryId !== checked.value.summaryId) return error('tool-state-not-ready', '当前任务没有对应的已校验统计摘要。')
   if (typeof context.confirm !== 'function') return error('confirmation-required', '该操作需要人工确认后才能保存。')
-  const approved = await context.confirm({
+  if (context.signal && context.signal.aborted) return error('tool-cancelled', '任务已停止，未保存。')
+  const operation = {
     name: 'save_training_summary',
     summaryId: summary.summaryId,
     impact: '将在实验6成果/运行证据目录新增一份统计摘要JSON，不修改羽友业务数据。'
-  })
-  if (!approved) return error('confirmation-declined', '用户未同意保存统计摘要，未执行写入。')
+  }
+  if (context.onConfirmation) context.onConfirmation({ kind: 'confirmation-request', ...operation })
+  let timer
+  let cancel
+  let decision
+  try {
+    decision = await Promise.race([
+      Promise.resolve().then(() => context.confirm(operation)).then(value => value === true ? 'approved' : 'declined'),
+      new Promise(resolve => { timer = setTimeout(() => resolve('timeout'), context.confirmationTimeoutMs || 30000) }),
+      new Promise(resolve => {
+        cancel = () => resolve('cancelled')
+        if (context.signal) context.signal.addEventListener('abort', cancel, { once: true })
+      })
+    ])
+  } finally {
+    clearTimeout(timer)
+    if (context.signal) context.signal.removeEventListener('abort', cancel)
+  }
+  if (context.signal && context.signal.aborted) decision = 'cancelled'
+  if (context.onConfirmation) context.onConfirmation({ kind: 'confirmation-decision', name: operation.name, decision })
+  if (decision === 'timeout') return error('confirmation-timeout', '确认等待超时，未执行写入；迟到的同意无效。')
+  if (decision === 'cancelled') return error('tool-cancelled', '任务已停止，未执行写入。')
+  if (decision !== 'approved') return error('confirmation-declined', '用户未同意保存统计摘要，未执行写入。')
   const outputDir = context.outputDir || path.join(ROOT, '..', '实验6成果', '运行证据')
   const taskId = String(context.taskId || 'exp6-task').replace(/[^A-Za-z0-9_-]/g, '_')
   fs.mkdirSync(outputDir, { recursive: true })
