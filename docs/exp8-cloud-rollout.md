@@ -4,7 +4,7 @@
 
 ## 准备函数包
 
-在原生项目根目录执行以下命令。`exp8-cloud-package.js` 按清单将共享源码复制进函数目录，并同步 `saveAssessment` 的计划校验器。函数目录中的 `lib` 由脚本生成。能加载函数包并通过测试后再上传。
+在原生项目根目录执行以下命令。`exp8-cloud-package.js` 将共享源码转换为平铺的 CommonJS 文件，并同步 `saveAssessment` 的计划校验器。打包脚本会清理旧版生成的 `lib` 文件。`--check` 同时验证源码一致性与部署目录结构，避免微信 CLI 把子目录当作文件读取而报 `EISDIR`。
 
 ```powershell
 node scripts/exp8-cloud-package.js

@@ -1,7 +1,7 @@
 'use strict'
 
 const cloud = require('wx-server-sdk')
-const { generateTrainingPlan, settingsFromCloudEnv } = require('./lib/exp8/service')
+const { generateTrainingPlan, settingsFromCloudEnv } = require('./exp8-service')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 

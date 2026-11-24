@@ -6,6 +6,10 @@ node_modules/
 dist/
 miniprogram_npm/
 cloudfunctions/generateTrainingPlanV2/lib/
+cloudfunctions/generateTrainingPlanV2/exp7-*.js
+cloudfunctions/generateTrainingPlanV2/exp8-service.js
+cloudfunctions/generateTrainingPlanV2/rag-*.js
+cloudfunctions/generateTrainingPlanV2/utils-training-plan.js
 
 # Environment and secrets
 .env
