@@ -116,3 +116,23 @@ test('T26 a blank score remains missing while an explicit zero is retained',()=>
   assert.equal(normalizeInput(result).code,'input-score-invalid')
 })
 
+test('T27 E03 terminology error prompts one correction and preserves literal evidence',async()=>{
+  const input=structuredClone(cases[2].input)
+  input.assessment.evidence.push('历史材料：发球链')
+  const plan=goodPlan(input)
+  plan.priority='发力链'
+  plan.summary='围绕发力链安排训练'
+  const typo={...plan,summary:'围绕发球链安排训练'}
+  let calls=0
+  const corrected=await generateV2(input,{settings,transport:async()=>payload(++calls===1?typo:plan)})
+  assert.equal(corrected.status,'model')
+  assert.equal(corrected.calls,2)
+  assert.deepEqual(corrected.events.find(event=>event.stage==='validation').errors,['chain-terminology-mismatch'])
+  assert.match(corrected.attempts[1].prompt.user,/发力链/)
+  assert.deepEqual(corrected.plan.evidence,input.assessment.evidence)
+
+  const rejected=await generateV2(input,{settings,transport:async()=>payload(typo)})
+  assert.equal(rejected.code,'ai-invalid-response')
+  assert.equal(rejected.calls,2)
+})
+

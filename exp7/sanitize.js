@@ -13,7 +13,7 @@ function sanitize(value, secrets = []) {
     if (Array.isArray(item)) return item.map(clean)
     if (!item || typeof item !== 'object') return item
     return Object.fromEntries(Object.entries(item).map(([key, entry]) => [key,
-      /^(api[-_]?key|authorization|password|access[-_]?token|secret)$/i.test(key) ? '[REDACTED]' : clean(entry)]))
+      /^(?:ai[-_]?)?(?:api[-_]?key|authorization|password|access[-_]?token|secret)$/i.test(key) ? '[REDACTED]' : clean(entry)]))
   }
   return clean(value)
 }

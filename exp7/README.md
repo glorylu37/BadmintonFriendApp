@@ -4,6 +4,7 @@
 项目根目录：
 - 初版直接调用基线：node exp7/run-eval.js --v1
 - 修订版同集评测：node exp7/run-eval.js
+- 将新评测写入独立证据目录：node exp7/run-eval.js "--output-dir=../实验7成果/运行证据/新一轮评测"
 - 模块测试：node --test exp7/tests.js
 - 网页：node exp7/server.js，打开 http://127.0.0.1:4177
 

@@ -70,10 +70,21 @@ async function generateV2(raw, options = {}) {
     if (r.ok && r.data.disposition !== 'recommend') return { ok:false, version:'v2', status:'error', code:'model-insufficient-information',
       message:r.data.answer||'模型未给出可用计划，请检查输入。',...aggregate(attempts),attempts,events,durationMs:Date.now()-start }
     const check = r.ok ? validatePlan(r.data,input) : {ok:false,errors:['invalid-json']}
+    if (r.ok) {
+      const { answer, summary, weeklyGoal, sessions, safety, limitations } = r.data
+      if (JSON.stringify([answer, summary, weeklyGoal, sessions, safety, limitations]).includes('发球链')) {
+        check.errors.push('chain-terminology-mismatch')
+        check.ok = false
+      }
+    }
     events.push({stage:'validation',attempt:i+1,...check})
     if (check.ok) return {ok:true,version:'v2',status:'model',plan:r.data,validation:check,...aggregate(attempts),
       model:{name:r.model,durationMs:Date.now()-start,attempts:attempts.length},attempts,events,durationMs:Date.now()-start}
-    correction = check.errors.map(code => code === 'safety-missing' ? '缺少根对象的 safety 字符串；必须填写训练安全提醒' : code).join('、')
+    const correctionMessages = {
+      'safety-missing': '缺少根对象的 safety 字符串；必须填写训练安全提醒',
+      'chain-terminology-mismatch': '指标标准名称为“发力链”，请修正计划中的错误写法'
+    }
+    correction = check.errors.map(code => correctionMessages[code] || code).join('、')
   }
   return {ok:false,version:'v2',status:'error',code:'ai-invalid-response',message:'模型结果未通过基础检查，暂不展示建议。请调整输入后重试。检查项：'+correction,
     ...aggregate(attempts),attempts,events,durationMs:Date.now()-start}
