@@ -1,3 +1,4 @@
+const { isLocalMode } = require('./training-service')
 const SESSION_KEY = 'bf_wechat_session'
 function clone(value) { return value == null ? value : JSON.parse(JSON.stringify(value)) }
 function read(key, fallback) {
@@ -11,7 +12,11 @@ function write(key, value) {
 function loadSession() { const session = read(SESSION_KEY, null); return session && typeof session.id === 'string' && ['user', 'admin'].includes(session.role) ? session : null }
 function saveSession(session) { return write(SESSION_KEY, session) }
 function clearSession() { try { wx.removeStorageSync(SESSION_KEY); return true } catch (error) { return false } }
-function key(name) { const session = loadSession(); return `bf_wechat_${session && session.id || 'demo-user'}_${name}` }
+function key(name) {
+  const session = loadSession()
+  const prefix = isLocalMode() ? 'bf_exp8_local' : 'bf_wechat'
+  return `${prefix}_${session && session.id || 'demo-user'}_${name}`
+}
 function loadProfile(defaultProfile = {}) { const value = read(key('profile'), {}); return { ...clone(defaultProfile), ...(value && typeof value === 'object' && !Array.isArray(value) ? value : {}) } }
 function saveProfile(profile) { return write(key('profile'), profile) }
 function loadLastReport() { const report = read(key('lastReport'), null); return report && report.confirmed && Array.isArray(report.scores) ? report : null }

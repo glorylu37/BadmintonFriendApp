@@ -15,25 +15,45 @@ function createFallbackAnalysis(meta) {
     limitations: LIMITATIONS, confirmed: false, aiStatus: 'idle', trainingPlan: null, createdAt: new Date().toISOString()
   }
 }
-function normalizeShuttlePoseReview(payload, meta) {
+function normalizeShuttlePoseReview(payload, meta, { strict = false } = {}) {
   const stroke = payload && Array.isArray(payload.stroke_metrics) && payload.stroke_metrics[0]
   if (!stroke) throw new Error('JSON 缺少 stroke_metrics 动作记录。')
   const descriptors = [{ key: 'timing', name: '击球时机' }, { key: 'chain', name: '发力链' }, { key: 'recovery', name: '回位恢复' }]
   const scores = descriptors.map(item => {
     const metric = stroke[item.key]
     const raw = metric && (metric.score != null ? metric.score : metric.total_score != null ? metric.total_score : metric.value)
-    if (raw == null || !Number.isFinite(Number(raw))) throw new Error(`JSON 缺少有效 ${item.key} 分数。`)
+    if (raw == null || !Number.isFinite(Number(raw)) || (strict && (typeof raw !== 'number' || raw < 0 || raw > 100))) {
+      throw new Error(`JSON 的 ${item.name} 必须为 0 到 100 之间的数字。`)
+    }
     const breakdown = metric.score_breakdown || payload.score_breakdown && payload.score_breakdown[item.key]
     const evidence = breakdown && typeof breakdown === 'object' ? Object.keys(breakdown).slice(0, 5).map(key => `${key}: ${JSON.stringify(breakdown[key])}`).join('；') : 'JSON 未提供细分依据，请谨慎解释该分数。'
     return { name: item.name, value: Math.max(0, Math.min(100, Math.round(Number(raw)))), issue: String(metric.issue || '结合机位和细分指标复盘，不直接推断动作缺陷。'), evidence }
   })
   const rawConfidence = payload.confidence != null ? payload.confidence : stroke.confidence
+  if (strict && rawConfidence != null && (!Number.isFinite(rawConfidence) || rawConfidence < 0 || rawConfidence > 1)) {
+    throw new Error('JSON 的置信度必须为 0 到 1 之间的数字。')
+  }
   const isDemo = !!payload._notice
+  const isSynthetic = !isDemo && payload._synthetic === true
   const confidence = !isDemo && rawConfidence != null && Number.isFinite(Number(rawConfidence)) ? Math.max(0, Math.min(1, Number(rawConfidence))) : 0
-  return { id: newId(), source: isDemo ? 'demo' : 'shuttleposereview', sourceLabel: isDemo ? '导入的格式样例（不是视频检测结果）' : '导入 ShuttlePoseReview 结构化 JSON', video: { name: meta.name, size: meta.size, duration: meta.duration }, scores,
+  return { id: newId(), source: isDemo ? 'demo' : isSynthetic ? 'course-fixture' : 'shuttleposereview',
+    sourceLabel: isDemo ? '导入的格式样例（不是视频检测结果）' : isSynthetic ? '合成课设样例（用于练习流程）' : '导入 ShuttlePoseReview 结构化 JSON',
+    video: { name: meta.name, size: meta.size, duration: meta.duration }, scores,
     confidence, level: confidence >= 0.65 ? '训练参考' : '待可靠测评', tags: confidence >= 0.65 ? ['动作复盘可用'] : ['建议重新拍摄'],
-    advice: '优先复盘较低分指标；AI 建议应结合实际体能执行。', basis: '依据用户导入的 JSON，不代表小程序已自行运行姿态模型。请确认 JSON 对应所选视频。',
+    advice: '优先复盘较低分指标；AI 建议应结合实际体能执行。',
+    basis: isSynthetic ? '使用合成的评分和依据演示训练流程。' : '依据用户导入的 JSON，不代表小程序已自行运行姿态模型。请确认 JSON 对应所选视频。',
     limitations: LIMITATIONS, confirmed: false, aiStatus: 'idle', trainingPlan: null, createdAt: new Date().toISOString() }
+}
+function createCourseFixture() {
+  return normalizeShuttlePoseReview({
+    _synthetic: true,
+    confidence: 0.86,
+    stroke_metrics: [{
+      timing: { score: 80, score_breakdown: { sample_timing: 0.80 } },
+      chain: { score: 72, score_breakdown: { sample_chain: 0.72 } },
+      recovery: { score: 64, score_breakdown: { sample_recovery: 0.64 } }
+    }]
+  }, { name: '课程合成测评样例', size: 0, duration: 0 }, { strict: true })
 }
 function runAnalysis(meta, options = {}) {
   return Promise.resolve().then(() => {
@@ -41,4 +61,4 @@ function runAnalysis(meta, options = {}) {
     return options.payload ? normalizeShuttlePoseReview(options.payload, meta) : createFallbackAnalysis(meta)
   })
 }
-module.exports = { runAnalysis, createFallbackAnalysis, normalizeShuttlePoseReview, LIMITATIONS }
+module.exports = { runAnalysis, createFallbackAnalysis, normalizeShuttlePoseReview, createCourseFixture, LIMITATIONS }

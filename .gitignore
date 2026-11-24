@@ -5,6 +5,7 @@ project.private.config.json
 node_modules/
 dist/
 miniprogram_npm/
+cloudfunctions/generateTrainingPlanV2/lib/
 
 # Environment and secrets
 .env

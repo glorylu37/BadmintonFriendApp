@@ -27,14 +27,16 @@ function transport(url, body, settings) {
 async function call(input, version, options = {}) {
   const s = options.settings || config.settings()
   if (!s.apiKey) return { ok: false, code: 'ai-not-configured', message: failureMessage('ai-not-configured'), calls: 0, usage: null }
-  const prompt = { system: config.prompts[version], user: JSON.stringify(input) }
+  const prompt = { system: options.systemPrompt ?? config.prompts[version], user: JSON.stringify(input) }
   if (options.correction) prompt.user += '\n上次输出未通过校验，请修正：' + options.correction
   const body = s.mode === 'chat'
     ? { model: s.model, temperature: s.temperature, max_tokens: s.maxTokens, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }] }
     : { model: s.model, instructions: prompt.system, input: prompt.user, max_output_tokens: s.maxTokens, text: { format: { type: 'json_object' } } }
-  if (new URL(s.baseUrl).hostname === 'api.deepseek.com') body.thinking = { type: s.thinking || 'disabled' }
   const start = Date.now()
   try {
+    let target
+    try { target = new URL(s.baseUrl) } catch { throw new Error('invalid-ai-endpoint') }
+    if (target.hostname === 'api.deepseek.com') body.thinking = { type: s.thinking || 'disabled' }
     const response = await (options.transport || transport)(completionEndpoint(s.baseUrl, s.mode), body, s)
     const rawText = fromPayload(response)
     const data = extractJson(rawText)

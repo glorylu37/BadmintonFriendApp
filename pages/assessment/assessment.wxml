@@ -1,11 +1,46 @@
 <view class="page"><view class="topbar"><text class="page-title">自测</text></view><view class="intro"><text class="text">先选择练习视频；姿态服务未接入时明确展示演示指标。AI 根据结构化结果安排训练，不直接看视频。</text></view>
-  <view wx:if="{{status === 'idle' || status === 'error'}}" class="card upload-card"><text class="upload-icon">↑</text><text class="card-title">选择练习视频</text><text class="detail">MP4 · 不超过60秒 · 不超过100MB</text><button class="primary" bindtap="chooseVideo">选择视频</button><button class="text-button" bindtap="restoreLastReport">恢复最近报告</button></view>
+  <view wx:if="{{devTools}}" class="local-mode"><text>本地训练服务</text><switch id="local-training-toggle" checked="{{trainingMode === 'local'}}" bindchange="changeLocalMode" color="#07c160" /></view>
+  <view wx:if="{{status === 'idle' || status === 'error'}}" class="card upload-card"><text class="upload-icon">↑</text><text class="card-title">选择练习视频</text><text class="detail">MP4 · 不超过60秒 · 不超过100MB</text><button id="choose-assessment-video" class="primary" bindtap="chooseVideo">选择视频</button><button wx:if="{{trainingMode === 'local'}}" id="course-assessment-fixture" class="secondary" bindtap="loadCourseFixture">使用合成课程样例</button><button class="text-button" bindtap="restoreLastReport">恢复最近报告</button></view>
   <view wx:if="{{status === 'processing'}}" class="card"><text class="card-title">正在校验与整理数据</text><text class="muted">当前不在小程序内运行姿态模型。</text><view class="progress"><view class="progress-inner"></view></view></view>
   <view wx:if="{{error}}" class="error">{{error}}</view>
-  <view wx:if="{{status === 'success' && result}}" class="card result-card"><view class="result-head"><text class="card-title">测评报告</text><text wx:if="{{restored}}" class="restored">缓存已恢复</text></view><text class="detail">{{result.video.name}} · {{result.video.duration}}秒 · {{result.level}}</text><view class="source-line"><text>来源：{{result.sourceLabel}}</text><text>置信度：{{result.confidence}}（{{result.confidenceLabel}}）</text><text wx:if="{{result.aiProviderLabel}}">AI来源：{{result.aiProviderLabel}} · 模型：{{result.aiModel}}</text><text wx:if="{{result.source === 'demo'}}">以下分数为固定演示样例，不能评价该视频的真实动作。</text></view>
+  <view wx:if="{{status === 'success' && result}}" class="card result-card"><view class="result-head"><text class="card-title">测评报告</text><text wx:if="{{restored}}" class="restored">缓存已恢复</text></view><text class="detail">{{result.video.name}} · {{result.video.duration > 0 ? result.video.duration + '秒 · ' : ''}}{{result.level}}</text><view class="source-line"><text>来源：{{result.sourceLabel}}</text><text>置信度：{{result.confidence}}（{{result.confidenceLabel}}）</text><text wx:if="{{result.aiProviderLabel}}">AI来源：{{result.aiProviderLabel}} · 模型：{{result.aiModel}}</text><text wx:if="{{result.source === 'demo'}}">以下分数为固定演示样例，不能评价该视频的真实动作。</text></view>
     <view wx:for="{{result.scores}}" wx:key="name" class="score-row"><view class="score-head"><text>{{item.name}}</text><text class="score-value">{{item.value}}分</text></view><view class="bar"><view class="bar-inner" style="width: {{item.value}}%;"></view></view><text class="issue">{{item.issue}}</text><text class="evidence">依据：{{item.evidence}}</text></view><view class="tag-list"><text wx:for="{{result.tags}}" wx:key="*this" class="tag">{{item}}</text></view>
-    <button wx:if="{{!result.confirmed}}" class="secondary" bindtap="importPoseJson">导入对应视频的姿态 JSON</button><text class="basis">{{result.basis}}</text><view class="advice"><text class="advice-title">规则训练建议</text><text class="advice-text">{{result.advice}}</text></view>
-    <view class="ai-card"><view class="ai-head"><text class="ai-title">AI 个性化训练安排</text><text class="ai-state">{{aiStatusLabel}}</text></view><text wx:if="{{aiStatus === 'loading'}}" class="ai-note">正在根据结构化测评结果生成训练计划…</text><text wx:if="{{aiMessage}}" class="ai-note">{{aiMessage}}</text><view wx:if="{{trainingPlan}}"><text class="plan-summary">{{trainingPlan.summary}}</text><text class="plan-priority">优先：{{trainingPlan.priority}}</text><view wx:for="{{trainingPlan.sessions}}" wx:key="name" class="session"><text class="session-name">{{item.name}} · {{item.duration}}</text><text class="session-detail">{{item.stepsText}}</text><text class="session-detail">{{item.sets}} · {{item.rest}}</text></view><text class="week-title">本周安排</text><view wx:for="{{trainingPlan.weeklyPlan}}" wx:key="day" class="week-row"><text>{{item.day}} · {{item.focus}}</text><text>{{item.minutes}} 分钟</text></view><text class="plan-evidence">依据：{{trainingPlan.evidence}}</text><text class="plan-safety">安全：{{trainingPlan.safety}}</text></view><button wx:if="{{aiStatus === 'unavailable' && !result.confirmed}}" class="text-button" bindtap="retryAi">重试 AI</button></view>
-    <view class="limit-list"><text class="limit-title">使用边界</text><text wx:for="{{result.limitations}}" wx:key="*this" class="limit">{{item}}</text></view><text class="disclaimer">演示或低置信度结果不会写入“我的”能力标签。训练参考，不作医疗或专业诊断。</text><button wx:if="{{!result.confirmed}}" disabled="{{aiStatus === 'loading'}}" class="primary" bindtap="confirmResult">{{aiStatus === 'loading' ? '等待 AI 返回…' : '确认并保存报告'}}</button><text wx:if="{{cloudMessage}}" class="basis">{{cloudMessage}}</text><button class="secondary" bindtap="retry">重新测评</button><navigator class="text-button" url="/pages/role-center/role-center" open-type="switchTab">查看测评历史</navigator>
+    <button wx:if="{{!result.confirmed}}" id="import-assessment-pose" class="secondary" bindtap="importPoseJson">导入对应视频的姿态 JSON</button><text class="basis">{{result.basis}}</text><view class="advice"><text class="advice-title">规则训练建议</text><text class="advice-text">{{result.advice}}</text></view>
+    <view class="ai-card">
+      <view class="ai-head"><text class="ai-title">AI 个性化训练安排</text><text id="training-state" class="ai-state">{{aiStatusLabel}}</text></view>
+      <view wx:if="{{trainingMode !== 'legacy' && !result.confirmed}}" class="training-fields">
+        <view class="training-times">
+          <label>每次训练（分钟）<input id="session-minutes" type="number" value="{{constraints.minutesPerSession}}" data-field="minutesPerSession" bindinput="editConstraint" /></label>
+          <label>每周训练（天）<input id="training-days" type="number" value="{{constraints.daysPerWeek}}" data-field="daysPerWeek" bindinput="editConstraint" /></label>
+        </view>
+        <checkbox-group class="training-equipment" bindchange="editEquipment">
+          <label><checkbox value="空地" checked="{{equipmentChecks.space}}" />空地</label>
+          <label><checkbox value="球拍" checked="{{equipmentChecks.racket}}" />球拍</label>
+          <label><checkbox value="羽毛球" checked="{{equipmentChecks.shuttle}}" />羽毛球</label>
+        </checkbox-group>
+        <button wx:if="{{aiStatus !== 'loading'}}" id="generate-training-plan" class="secondary training-action" bindtap="retryAi">{{aiStatus === 'idle' ? '生成训练计划' : '重新生成'}}</button>
+        <button wx:else id="cancel-training-plan" class="text-button training-action" bindtap="cancelAi">取消生成</button>
+      </view>
+      <text wx:if="{{aiStatus === 'loading'}}" class="ai-note">正在根据结构化测评结果生成训练计划…</text>
+      <text wx:if="{{aiMessage}}" id="training-message" class="ai-note">{{aiMessage}}</text>
+      <view wx:if="{{trainingPlan}}" id="training-plan">
+        <text class="plan-summary">{{trainingPlan.summary}}</text>
+        <text class="plan-priority">优先：{{trainingPlan.priority}}</text>
+        <view wx:for="{{trainingPlan.sessions}}" wx:key="name" class="session">
+          <text class="session-name">{{item.name}} · {{item.duration}}</text>
+          <text class="session-detail">{{item.stepsText}}</text>
+          <text class="session-detail">{{item.sets}} · {{item.rest}}</text>
+        </view>
+        <text class="week-title">本周安排</text>
+        <text wx:if="{{trainingPlan.schemaVersion === 2}}" class="session-detail">{{trainingPlan.weeklyGoal}}</text>
+        <view wx:for="{{trainingPlan.weeklyPlan}}" wx:key="day" class="week-row"><text>{{item.day}} · {{item.focus}}</text><text>{{item.minutes}} 分钟</text></view>
+        <text class="plan-evidence">依据：{{trainingPlan.evidenceText}}</text>
+        <text class="plan-safety">安全：{{trainingPlan.safety}}</text>
+        <text wx:for="{{trainingPlan.limitations}}" wx:key="*this" class="ai-note">{{item}}</text>
+        <button wx:if="{{trainingMode !== 'legacy' && !result.confirmed}}" id="discard-training-plan" class="text-button" bindtap="discardPlan">只保留测评建议</button>
+      </view>
+      <button wx:if="{{trainingMode === 'legacy' && aiStatus === 'unavailable' && !result.confirmed}}" class="text-button" bindtap="retryAi">重试 AI</button>
+    </view>
+    <view class="limit-list"><text class="limit-title">使用边界</text><text wx:for="{{result.limitations}}" wx:key="*this" class="limit">{{item}}</text></view><text class="disclaimer">演示、合成样例和低置信度结果仅供参考，不更新能力标签。训练建议不用于诊断。</text><button wx:if="{{!result.confirmed}}" id="save-assessment-report" disabled="{{aiStatus === 'loading'}}" class="primary" bindtap="confirmResult">{{aiStatus === 'loading' ? '等待 AI 返回…' : '确认并保存报告'}}</button><text wx:if="{{cloudMessage}}" class="basis">{{cloudMessage}}</text><button id="restart-assessment" class="secondary" bindtap="retry">重新测评</button><navigator class="text-button" url="/pages/role-center/role-center" open-type="switchTab">查看测评历史</navigator>
   </view><button class="text-button" bindtap="clearCache">清空本地缓存并恢复初始状态</button>
 </view>

@@ -23,6 +23,22 @@
         "value": "rag"
       },
       {
+        "type": "folder",
+        "value": "agent"
+      },
+      {
+        "type": "folder",
+        "value": "exp7"
+      },
+      {
+        "type": "folder",
+        "value": "exp8"
+      },
+      {
+        "type": "file",
+        "value": ".env"
+      },
+      {
         "type": "file",
         "value": "README.md"
       },

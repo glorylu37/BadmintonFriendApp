@@ -22,8 +22,9 @@ function validatePlan(plan, input) {
   if (!plan || typeof plan !== 'object') return { ok: false, errors: ['plan-missing'] }
   for (const key of ['summary', 'weeklyGoal', 'safety']) if (!nonempty(plan[key])) errors.push(key + '-missing')
   if (plan.priority !== labels[weakest(input.assessment.scores)]) errors.push('priority-mismatch')
-  if (!Array.isArray(plan.sessions) || plan.sessions.length < 2 || plan.sessions.length > 3) errors.push('sessions-count-invalid')
-  for (const item of plan.sessions || []) {
+  const sessions = Array.isArray(plan.sessions) ? plan.sessions : []
+  if (sessions.length < 2 || sessions.length > 3) errors.push('sessions-count-invalid')
+  for (const item of sessions) {
     if (!item || !['name', 'duration', 'sets', 'rest'].every(key => nonempty(item[key])) ||
       !Array.isArray(item.steps) || item.steps.length < 1 || item.steps.length > 8 || !item.steps.every(nonempty)) {
       errors.push('session-fields-invalid'); continue

@@ -1,7 +1,8 @@
 const { cloudEnvId } = require('./config')
+const { isLocalMode } = require('./training-service')
 let initialized = false
 let loginPromise = null
-function isCloudConfigured() { return !!(typeof wx !== 'undefined' && wx.cloud && cloudEnvId) }
+function isCloudConfigured() { return !!(typeof wx !== 'undefined' && wx.cloud && cloudEnvId && !isLocalMode()) }
 function initCloud() {
   if (!isCloudConfigured()) return false
   if (initialized) return true
@@ -23,8 +24,12 @@ function ensureWeChatLogin() {
   return loginPromise
 }
 function callCloud(name, data = {}) {
+  if (isLocalMode()) return Promise.reject(Object.assign(new Error('正在使用本地模式'), { code: 'local-mode' }))
   if (!initCloud()) return Promise.reject(Object.assign(new Error('尚未配置微信云环境'), { code: 'cloud-not-configured' }))
-  return ensureWeChatLogin().then(() => wx.cloud.callFunction({ name, data })).then(response => {
+  return ensureWeChatLogin().then(() => {
+    if (isLocalMode()) throw Object.assign(new Error('正在使用本地模式'), { code: 'local-mode' })
+    return wx.cloud.callFunction({ name, data })
+  }).then(response => {
     const result = response && response.result
     if (!result || result.ok === false) throw Object.assign(new Error(result && result.message || '云服务不可用'), { code: result && result.code || 'cloud-failed' })
     return result

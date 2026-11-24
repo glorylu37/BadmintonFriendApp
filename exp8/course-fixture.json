@@ -1,0 +1,11 @@
+{
+  "_synthetic": true,
+  "confidence": 0.86,
+  "stroke_metrics": [
+    {
+      "timing": { "score": 80, "score_breakdown": { "sample_timing": 0.80 } },
+      "chain": { "score": 72, "score_breakdown": { "sample_chain": 0.72 } },
+      "recovery": { "score": 64, "score_breakdown": { "sample_recovery": 0.64 } }
+    }
+  ]
+}
