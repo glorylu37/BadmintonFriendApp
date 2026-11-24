@@ -1,16 +1,24 @@
 'use strict'
-// 切分策略：先按 markdown 标题分节，再把节内段落聚合成不超过 maxChars 的片段；
-// 超长段落按句子边界硬切；相邻片段保留 overlapChars 重叠，减少关键语句被截断。
+// 切分策略：按标题分节；代码块和表格行保持完整，普通段落按句子切分。
+// maxChars 是聚合目标；不可拆的代码块/单行表格允许超过目标并记录元数据。
 
 function splitByHeading(text) {
   const sections = []
   let current = { heading: '', level: 0, lines: [] }
+  let fence = ''
   const push = () => {
     const body = current.lines.join('\n').trim()
     if (body) sections.push({ heading: current.heading, level: current.level, body })
   }
   for (const line of String(text || '').split('\n')) {
-    const match = /^(#{1,6})\s+(.*)$/.exec(line)
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)
+    if (marker) {
+      if (!fence) fence = marker[1][0]
+      else if (marker[1][0] === fence) fence = ''
+      current.lines.push(line)
+      continue
+    }
+    const match = !fence && /^(#{1,6})\s+(.*)$/.exec(line)
     if (match) {
       push()
       current = { heading: match[2].trim(), level: match[1].length, lines: [] }
@@ -24,7 +32,8 @@ function splitByHeading(text) {
 
 function splitLongParagraph(paragraph, maxChars) {
   if (paragraph.length <= maxChars) return [paragraph]
-  const sentences = paragraph.split(/(?<=[。！？；;.!?])/)
+  // 英文句点只有在空白/结尾前才是句界，避免拆开 validation.js 或 URL。
+  const sentences = paragraph.split(/(?<=[。！？；;])|(?<=[.!?])(?=\s|$)/)
   const parts = []
   let buffer = ''
   for (const sentence of sentences) {
@@ -40,39 +49,90 @@ function splitLongParagraph(paragraph, maxChars) {
   return parts
 }
 
-function packSection(section, docId, options) {
-  const { maxChars, overlapChars, minChars } = options
-  const chunks = []
-  const paragraphs = section.body.split(/\n{2,}/).map(x => x.trim()).filter(Boolean)
-  // 表格行作为一个整体段落，避免行内被拆散。
+function sectionUnits(body, maxChars) {
+  const lines = body.split('\n')
   const units = []
-  for (const paragraph of paragraphs) {
-    for (const part of splitLongParagraph(paragraph, maxChars)) units.push(part)
+  let paragraph = []
+  const flushParagraph = () => {
+    const value = paragraph.join('\n').trim()
+    if (value) for (const content of splitLongParagraph(value, maxChars)) units.push({ content, kind: 'prose' })
+    paragraph = []
   }
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i]
+    const fence = /^\s*(`{3,}|~{3,})/.exec(line)
+    if (fence) {
+      flushParagraph()
+      const block = [line]
+      while (++i < lines.length) {
+        block.push(lines[i])
+        if (new RegExp(`^\\s*${fence[1][0]}{${fence[1].length},}\\s*$`).test(lines[i])) break
+      }
+      units.push({ content: block.join('\n'), kind: 'code' })
+    } else if (/^\s*\|.*\|\s*$/.test(line)) {
+      flushParagraph()
+      const rows = [line]
+      while (i + 1 < lines.length && /^\s*\|.*\|\s*$/.test(lines[i + 1])) rows.push(lines[++i])
+      const hasHeader = rows.length > 1 && /^\s*\|[\s:|\-]+\|\s*$/.test(rows[1])
+      const header = hasHeader ? rows.slice(0, 2).join('\n') : ''
+      let part = header
+      for (const row of rows.slice(hasHeader ? 2 : 0)) {
+        if (part && part !== header && part.length + row.length + 1 > maxChars) {
+          units.push({ content: part, kind: 'table' })
+          part = header
+        }
+        part += (part ? '\n' : '') + row
+      }
+      if (part) units.push({ content: part, kind: 'table' })
+    } else if (!line.trim()) flushParagraph()
+    else paragraph.push(line)
+  }
+  flushParagraph()
+  return units
+}
+
+// 只重复完整句子；不足以容纳完整句子时不添加重叠，避免把单词或表格行截成前缀。
+function completeTail(text, maxChars) {
+  if (!maxChars || /(?:^|\n)\s*(?:\||`{3,}|~{3,})/.test(text)) return ''
+  const sentences = text.split(/(?<=[。！？；;])|(?<=[.!?])(?=\s|$)/).map(x => x.trim()).filter(Boolean)
+  let tail = ''
+  for (let i = sentences.length - 1; i >= 0; i -= 1) {
+    const candidate = sentences[i] + tail
+    if (candidate.length > maxChars) break
+    tail = candidate
+  }
+  return tail
+}
+
+function packSection(section, docId, options) {
+  const { maxChars, overlapChars } = options
+  const chunks = []
+  const units = sectionUnits(section.body, maxChars)
   let buffer = ''
   const flush = () => {
     const value = buffer.trim()
-    if (value.length >= minChars) chunks.push(value)
-    else if (value && chunks.length) chunks[chunks.length - 1] += `\n${value}`
-    else if (value) chunks.push(value)
+    if (value) chunks.push(value)
     buffer = ''
   }
   for (const unit of units) {
-    if (buffer && (buffer.length + unit.length + 1) > maxChars) flush()
-    buffer += (buffer ? '\n' : '') + unit
+    if (buffer && (buffer.length + unit.content.length + 2) > maxChars) flush()
+    buffer += (buffer ? '\n\n' : '') + unit.content
   }
   flush()
-  // 相邻片段重叠：把上一片段末尾 overlapChars 字符拼到下一片段开头。
+  // 重叠只取原片段，避免累积复制；代码/表格边界不添加散碎前缀。
+  const original = chunks.slice()
   for (let i = 1; i < chunks.length; i += 1) {
-    const tail = chunks[i - 1].slice(-overlapChars)
-    if (!chunks[i].startsWith(tail)) chunks[i] = `${tail}\n${chunks[i]}`
+    if (/^\s*(?:\||`{3,}|~{3,})/.test(chunks[i])) continue
+    const tail = completeTail(original[i - 1], overlapChars)
+    if (tail && !chunks[i].startsWith(tail)) chunks[i] = `${tail}\n${chunks[i]}`
   }
   return chunks.map((content, order) => ({
     docId,
     heading: section.heading,
     level: section.level,
     order,
-    content
+    content,
+    atomicOversize: content.length > maxChars + overlapChars + 1
   }))
 }
 
@@ -85,4 +145,4 @@ function chunkDocument(doc, options) {
   return chunks.map((chunk, index) => ({ ...chunk, seq: index }))
 }
 
-module.exports = { splitByHeading, splitLongParagraph, chunkDocument }
+module.exports = { splitByHeading, splitLongParagraph, chunkDocument, sectionUnits, completeTail }

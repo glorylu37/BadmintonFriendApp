@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-10-26T08:48:46.090Z",
+  "builtAt": "2026-11-24T02:17:09.734Z",
   "embedModel": "local-hashing-tfidf-v1",
   "dims": 512,
   "chunkOptions": {
@@ -8,7 +8,7 @@
     "minChars": 40
   },
   "sourceCount": 6,
-  "totalChunks": 37,
+  "totalChunks": 39,
   "sources": [
     {
       "docId": "docs/requirements-v1.md",
@@ -25,10 +25,10 @@
       "path": "docs/wechat-setup.md",
       "title": "软件应用开发：原项目原位更新",
       "rawChars": 3068,
-      "chars": 3051,
+      "chars": 3063,
       "redactedCount": 0,
-      "chunkCount": 11,
-      "sha256": "a82941d99cfaa8229d44a2dd047cece5402adc483da8c62a69877b388fa71bc1"
+      "chunkCount": 12,
+      "sha256": "a51dea9a72e9c38ca773d39df12e4b1f85d031563ea5f6e459e92847ea8b4a37"
     },
     {
       "docId": "docs/wechat-ai-integration.md",
@@ -57,7 +57,7 @@
       "rawChars": 1369,
       "chars": 1336,
       "redactedCount": 0,
-      "chunkCount": 6,
+      "chunkCount": 7,
       "sha256": "967c0d0fdb32b1184a9f97fbd6f0490737d6e3c002bc73ae486df5f6010bec65"
     },
     {

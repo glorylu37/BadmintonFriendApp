@@ -39,7 +39,7 @@ test('T03 分词：中文取双字组合，英文取单词，忽略纯数字', (
   assert.ok(!tokens.includes('100'))
 })
 
-test('T04 切分：按标题分节，每片段不超过上限，相邻片段有重叠', () => {
+test('T04 普通段落：按标题分节，长度在聚合目标及完整句子重叠范围内', () => {
   const text = '# 标题\n\n## 小节A\n\n' + '这是一句测试文本。'.repeat(60) + '\n\n## 小节B\n\n短内容但也需要达到最小长度要求才独立成片段。'
   const chunks = chunkDocument({ docId: 'd.md', text }, config.chunk)
   assert.ok(chunks.length >= 2)
@@ -83,17 +83,44 @@ test('T07 检索：Top-k 数量与排序依据字段完整', () => {
   assert.ok(result.top[0].score >= result.top[1].score)
 })
 
-test('T08 上下文：同小节重复片段被去重，超预算片段被丢弃并记录原因', () => {
+test('T08 上下文：保留同节不同证据，去掉真正重复内容，超预算有记录', () => {
   const items = [
-    { id: 'A1', source: 'a.md', heading: 'H', content: '第一段内容', chars: 10, score: 9 },
-    { id: 'A2', source: 'a.md', heading: 'H', content: '另一个内容', chars: 10, score: 8 },
-    { id: 'B1', source: 'b.md', heading: 'K', content: '第二段内容', chars: 10, score: 7 }
+    { id: 'A1', source: 'a.md', heading: 'H', content: '环境变量说明', chars: 6, score: 9 },
+    { id: 'A2', source: 'a.md', heading: 'H', content: '视频时长限制', chars: 6, score: 8 },
+    { id: 'B1', source: 'b.md', heading: 'K', content: '环境变量说明', chars: 6, score: 7 }
   ]
   const result = buildContext(items, { maxChars: 100, maxTokens: 200 })
   assert.equal(result.used.length, 2)
-  assert.ok(result.dropped.some(item => item.reason === 'same-section'))
-  const tight = buildContext(items, { maxChars: 42, maxTokens: 200 })
+  assert.ok(result.used.some(item => item.id === 'A2'))
+  assert.ok(result.dropped.some(item => item.reason === 'near-duplicate'))
+  const tight = buildContext(items, { maxChars: 20, maxTokens: 200 })
   assert.ok(tight.dropped.some(item => item.reason === 'over-budget'))
+})
+
+test('T24 切分：完整配置代码块和表格行不被截断，代码内标题不分节', () => {
+  const row = '| T02 | 选择非 MP4 文件 | 明确提示错误 | 保留 validation.js | 通过 |'
+  const block = '```text\n# 配置注释不是标题\nAI_BASE_URL=https://example.com/v1\nAI_API_KEY=[已脱敏]\nAI_MODEL=auto\n```'
+  const text = `# 配置\n\n前言。\n\n${block}\n\n| 编号 | 输入 | 预期 | 处理 | 结果 |\n|---|---|---|---|---|\n${row}\n${row.replace('T02', 'T03')}\n\n后文。`
+  const chunks = chunkDocument({ docId: 'd.md', text: clean(text) }, { maxChars: 90, overlapChars: 20, minChars: 10 })
+  assert.equal(splitByHeading(clean(text)).length, 1)
+  assert.ok(chunks.some(chunk => chunk.content.includes(block)))
+  assert.ok(chunks.some(chunk => chunk.content.includes(row)))
+  for (const chunk of chunks) {
+    const fences = chunk.content.split('\n').filter(line => /^```/.test(line)).length
+    assert.equal(fences % 2, 0)
+    for (const line of chunk.content.split('\n').filter(line => line.startsWith('|'))) assert.ok(line.endsWith('|'))
+  }
+})
+
+test('T25 上下文：英文Token预算使用估算值并包括来源标签，零预算不收录', () => {
+  const content = 'AI_BASE_URL=https://example.com/v1 AI_MODEL=auto'
+  const items = [{ id: 'A', source: 'a.md', heading: 'H', content, chars: content.length, score: 1 }]
+  const result = buildContext(items, { maxChars: 1000, maxTokens: 30 })
+  assert.equal(result.used.length, 1)
+  assert.ok(result.contextText.length > 30)
+  assert.equal(result.stats.tokensEstimate, estimateTokens(result.contextText))
+  assert.equal(buildContext(items, { maxChars: 0, maxTokens: 100 }).used.length, 0)
+  assert.equal(buildContext(items, { maxChars: 100, maxTokens: 0 }).used.length, 0)
 })
 
 test('T09 Prompt：任务要求与用户问题分离，v2 含引用与不足规则，v1 不含', () => {

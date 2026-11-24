@@ -68,6 +68,7 @@ function buildIndex({ sources = config.sources } = {}) {
     tokens: estimateTokens(chunk.content),
     sha256: sha256(chunk.content).slice(0, 16),
     content: chunk.content,
+    atomicOversize: chunk.atomicOversize,
     vector: toArray(vectorize(tokenLists[index], df, total, config.embed.dims))
   }))
   return {

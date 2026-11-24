@@ -41,7 +41,7 @@ module.exports = {
     'docs/migration-test-matrix.md'
   ],
   dataDir: path.join(__dirname, 'data'),
-  // 切分：先按标题分节，再按段落聚合成不超过 maxChars 的片段，相邻片段保留 overlapChars 重叠。
+  // 切分：400字符为聚合目标，完整代码块/表格行可超出；重叠仅保留60字符内完整句子。
   chunk: { maxChars: 400, overlapChars: 60, minChars: 40 },
   // 本地嵌入模型：字符 n-gram 哈希 + TF-IDF 加权，L2 归一化后比较余弦相似度。
   embed: { model: 'local-hashing-tfidf-v1', dims: 512, gram: 2 },

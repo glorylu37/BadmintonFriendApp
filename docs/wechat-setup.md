@@ -30,7 +30,7 @@
 
 ## 三：中转站/外部 OpenAI 兼容接口（中午版本架构）
 
-不需要进入云开发 **AI → 第三方模型**，也不需要开通标准版套餐。进入云开发控制台 → 云函数 → `generateTrainingPlan` → 配置 → 环境变量，新增以下四项：
+不需要进入云开发 **AI → 第三方模型**，也不需要开通标准版套餐。进入云开发控制台 → 云函数 → `generateTrainingPlan` → 配置 → 环境变量，新增以下三项：
 
 ```text
 AI_BASE_URL=https://zrocode.cc/v1

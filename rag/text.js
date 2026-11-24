@@ -11,7 +11,7 @@ function stripMarkdown(text) {
     .replace(/<!--[\s\S]*?-->/g, '')                        // HTML 注释
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')                    // 图片
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')                 // 链接 -> 仅保留文字
-    .replace(/^```[a-zA-Z]*\s*$/gm, '')                      // 代码围栏标记
+    // 保留代码围栏，供切分器识别完整配置块，避免把变量清单切断。
     .replace(/^\s*>\s?/gm, '')                               // 引用标记
     .replace(/[ \t]+$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
