@@ -17,12 +17,16 @@ function normalizeInput(raw) {
   if (!a.scores || Object.keys(config.labels).some(k => !finite(a.scores[k]) || a.scores[k] < 0 || a.scores[k] > 100)) return error('input-score-invalid', 'timing、chain、recovery必须齐全，且为0到100之间的数字。')
   if (!Array.isArray(a.evidence) || !a.evidence.length || a.evidence.length > 12 ||
     a.evidence.some(e => !text(e, 240)) || new Set(a.evidence.map(e=>e.trim())).size !== a.evidence.length) return error('input-evidence-incomplete', '请提供1到12条非空、互不重复的证据编号，每条最多240字。')
+  if (a.evidenceDetails !== undefined && (!Array.isArray(a.evidenceDetails) || a.evidenceDetails.length !== a.evidence.length ||
+    a.evidenceDetails.some(item => !item || !a.evidence.includes(item.id) || !text(item.text, 1200)) ||
+    new Set(a.evidenceDetails.map(item => item.id)).size !== a.evidence.length)) return error('input-evidence-incomplete', '细分依据必须与证据编号一一对应，每条最多1200字。')
   if (!c || !finite(c.minutesPerSession) || c.minutesPerSession < 10 || c.minutesPerSession > 120) return error('input-minutes-invalid', '每次训练时间必须为10到120分钟。')
   if (!Number.isInteger(c.daysPerWeek) || c.daysPerWeek < 1 || c.daysPerWeek > 7) return error('input-days-invalid', '每周训练天数必须为1到7之间的整数。')
   if (raw.goal !== undefined && !text(raw.goal)) return error('input-goal-invalid', '训练目标应为1到300字的文本。')
   const input = { goal: raw.goal?.trim() || '改善当前最低分指标', assessment: {
     source: a.source.trim(), confidence: a.confidence, demo: a.demo || /演示|demo/i.test(a.source),
-    scores: Object.fromEntries(Object.keys(config.labels).map(k=>[k,a.scores[k]])), evidence: a.evidence.map(e=>e.trim())
+    scores: Object.fromEntries(Object.keys(config.labels).map(k=>[k,a.scores[k]])), evidence: a.evidence.map(e=>e.trim()),
+    ...(a.evidenceDetails ? { evidenceDetails: a.evidenceDetails.map(({ id, text: detail }) => ({ id: id.trim(), text: detail.trim() })) } : {})
   }, constraints: { minutesPerSession: c.minutesPerSession, daysPerWeek: c.daysPerWeek,
     equipment: Array.isArray(c.equipment) ? c.equipment.filter(e=>text(e,80)).slice(0,8) : [] } }
   return { ok: true, value: input }
@@ -84,7 +88,8 @@ async function generateV2(raw, options = {}) {
       model:{name:r.model,durationMs:Date.now()-start,attempts:attempts.length},attempts,events,durationMs:Date.now()-start}
     const correctionMessages = {
       'safety-missing': '缺少根对象的 safety 字符串；必须填写训练安全提醒',
-      'chain-terminology-mismatch': '指标标准名称为“发力链”，请修正计划中的错误写法'
+      'chain-terminology-mismatch': '指标标准名称为“发力链”，请修正计划中的错误写法',
+      'unsupported-observation': '只依据输入结构化分数和细分依据，移除声称观看、分析视频或发现身体异常的断言；保留未分析视频的限制说明'
     }
     correction = check.errors.map(code => code.startsWith('unavailable-resources:shuttle')
       ? code + '；输入未列出羽毛球，请改为无球练习，移除抛球、自抛自击、颠球和接球等步骤'

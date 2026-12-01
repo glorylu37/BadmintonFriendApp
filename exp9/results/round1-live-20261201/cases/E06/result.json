@@ -1,0 +1,127 @@
+{
+  "id": "E06",
+  "label": "无器材时仅安排徒手活动",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round1-live-20261201-e06-task",
+  "input": {
+    "taskId": "round1-live-20261201-e06-task",
+    "report": {
+      "id": "round1-live-20261201-e06-report",
+      "source": "course-fixture",
+      "confidence": 0.86,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 66,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 63,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 52,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "round1-live-20261201-e06-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 3734,
+    "usage": {
+      "inputTokens": 740,
+      "outputTokens": 426,
+      "totalTokens": 1166
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "三项评分中回位恢复最低（52），发力链为63、击球时机为66；本周优先改善回位恢复，同时用轻量徒手练习兼顾发力链与击球时机。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周2次、每次20分钟，围绕回位恢复安排两个可轮换训练日。",
+      "sessions": [
+        {
+          "name": "回位恢复基础日",
+          "duration": "20分钟",
+          "sets": "2组",
+          "rest": "组间休息60秒",
+          "steps": [
+            "热身：原地踏步与肩髋绕环3分钟。",
+            "主要练习：徒手模拟击球后快速回到中心位置，每组6次。",
+            "主要练习：中心位置小步调整后再次启动，每组6次。",
+            "结束整理：慢走与下肢放松2分钟。"
+          ]
+        },
+        {
+          "name": "回位与发力链衔接日",
+          "duration": "20分钟",
+          "sets": "2组",
+          "rest": "组间休息60秒",
+          "steps": [
+            "热身：原地摆臂与踝关节活动3分钟。",
+            "主要练习：徒手完成蹬转后回到中心位置，每组6次。",
+            "主要练习：轻节奏模拟击球后回位，每组6次。",
+            "结束整理：深呼吸与慢走放松2分钟。"
+          ]
+        }
+      ],
+      "safety": "所有练习保持低强度；出现疼痛、头晕或明显不适时立即停止并咨询专业人士。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化评分与人工构造的细分依据。",
+        "未提供器材，训练均为徒手练习。",
+        "建议不构成伤病诊断或治疗意见。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 3736,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E06/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 740,
+      "outputTokens": 426,
+      "totalTokens": 1166
+    }
+  },
+  "error": null
+}

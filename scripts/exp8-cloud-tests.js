@@ -59,7 +59,8 @@ test('paired service sends only the structured input and returns a verified publ
       const input = JSON.parse(user.content)
       assert.deepEqual(input.assessment.scores, { timing: 78, chain: 68, recovery: 56 })
       assert.deepEqual(input.assessment.evidence, examplePlan().evidence)
-      assert.doesNotMatch(user.content, /private-video|细分评分|report-101/)
+      assert.deepEqual(input.assessment.evidenceDetails, request().report.scores.map((metric, index) => ({ id: examplePlan().evidence[index], text: metric.evidence })))
+      assert.doesNotMatch(user.content, /private-video|report-101/)
       return completion({ ...examplePlan(), backendNote: credentials })
     }
   })
@@ -89,6 +90,18 @@ test('low confidence or demo falls back, high-confidence missing evidence is rej
   const sample = await generateTrainingPlan(fixture, { settings, async transport() { return completion() } })
   assert.equal(sample.status, 'model')
   assert.match(sample.plan.limitations[0], /合成课程样例/)
+})
+
+test('round1 traces stay internal and oversized evidence is rejected before model invocation', async () => {
+  const traces=[]
+  const result=await generateTrainingPlan(request(),{settings,onTrace:trace=>traces.push(trace),transport:async()=>completion()})
+  assert.equal(result.status,'model')
+  assert.equal(traces.length,1)
+  assert.ok(traces[0].events.some(event=>event.stage==='validation'))
+  assert.ok(!Object.hasOwn(result,'events')&&!Object.hasOwn(result,'attempts'))
+  assert.doesNotMatch(JSON.stringify(traces),new RegExp(credentials))
+  const oversized=request();oversized.report.scores[0].evidence='x'.repeat(1201)
+  assert.equal((await generateTrainingPlan(oversized,{settings,transport:()=>assert.fail('must not call')})).code,'input-evidence-incomplete')
 })
 
 test('invalid session shape gets one correction and timeout yields an error', async () => {

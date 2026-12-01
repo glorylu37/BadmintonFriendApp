@@ -1,0 +1,75 @@
+{
+  "id": "E13",
+  "label": "置信度类型错误",
+  "group": "no-model",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e13-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e13-task",
+    "report": {
+      "id": "baseline-live-20261201-e13-report",
+      "source": "shuttleposereview",
+      "confidence": "0.9",
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 68,
+          "evidence": "有依据"
+        },
+        {
+          "name": "发力链",
+          "value": 64,
+          "evidence": "有依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 62,
+          "evidence": "有依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e13-task",
+    "ok": false,
+    "status": "rejected",
+    "calls": 0,
+    "durationMs": 0,
+    "usage": null,
+    "code": "input-confidence-invalid",
+    "message": "置信度必须是0到1之间的数字。"
+  },
+  "durationMs": 3,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E13/trace.json",
+  "execution": {
+    "mode": "offline",
+    "realCalls": 0,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": null
+  },
+  "error": null
+}

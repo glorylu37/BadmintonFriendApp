@@ -1,0 +1,87 @@
+{
+  "id": "E05",
+  "label": "单次训练时间最小边界",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e05-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e05-task",
+    "report": {
+      "id": "baseline-live-20261201-e05-report",
+      "source": "course-fixture",
+      "confidence": 0.8,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 64,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 72,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 46,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 10,
+      "daysPerWeek": 1,
+      "equipment": [
+        "空地"
+      ]
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e05-task",
+    "ok": false,
+    "status": "error",
+    "calls": 2,
+    "durationMs": 24655,
+    "usage": {
+      "inputTokens": 636,
+      "outputTokens": 321,
+      "totalTokens": 957
+    },
+    "code": "ai-network-error",
+    "message": "模型服务暂不可用，可重试或保存规则建议。"
+  },
+  "durationMs": 24657,
+  "automatic": {
+    "pass": false,
+    "rules": [
+      "ai-network-error"
+    ],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E05/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 2,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 636,
+      "outputTokens": 321,
+      "totalTokens": 957
+    }
+  },
+  "error": null
+}

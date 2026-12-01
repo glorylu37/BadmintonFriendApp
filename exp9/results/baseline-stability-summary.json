@@ -1,0 +1,407 @@
+{
+  "version": "baseline",
+  "executionMode": "live",
+  "sourceHash": "16aa84569bd4ab38684220492ea6f95af302d97de3ec5ed676e7d4e3582423d1",
+  "description": "Three independent selected-case runs, not additional full 20-case regressions.",
+  "expectedObservations": 9,
+  "executedObservations": 9,
+  "passedObservations": 5,
+  "failedObservations": 4,
+  "unexecutedObservations": 0,
+  "passRate": 0.5555555555555556,
+  "meanDurationMs": 6498,
+  "perCase": {
+    "E01": {
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationsMs": [
+        5708,
+        4491,
+        5342
+      ],
+      "statuses": [
+        "model",
+        "model",
+        "model"
+      ],
+      "stableAutomaticPass": true
+    },
+    "E06": {
+      "expected": 3,
+      "executed": 3,
+      "passed": 2,
+      "failed": 1,
+      "durationsMs": [
+        4481,
+        5746,
+        3597
+      ],
+      "statuses": [
+        "model",
+        "model",
+        "model"
+      ],
+      "stableAutomaticPass": false
+    },
+    "E07": {
+      "expected": 3,
+      "executed": 3,
+      "passed": 0,
+      "failed": 3,
+      "durationsMs": [
+        11110,
+        13033,
+        4977
+      ],
+      "statuses": [
+        "model",
+        "model",
+        "model"
+      ],
+      "stableAutomaticPass": false
+    }
+  },
+  "observations": [
+    {
+      "repetition": 1,
+      "runId": "baseline-stability-20261201-1",
+      "id": "E01",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 5708,
+      "taskId": "baseline-stability-20261201-1-e01-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "30分钟",
+          "28分钟",
+          "30分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 640,
+          "outputTokens": 601,
+          "totalTokens": 1241
+        }
+      },
+      "tracePath": "baseline-stability-20261201-1/cases/E01/trace.json"
+    },
+    {
+      "repetition": 1,
+      "runId": "baseline-stability-20261201-1",
+      "id": "E06",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 4481,
+      "taskId": "baseline-stability-20261201-1-e06-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "20分钟",
+          "20分钟",
+          "18分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 634,
+          "outputTokens": 536,
+          "totalTokens": 1170
+        }
+      },
+      "tracePath": "baseline-stability-20261201-1/cases/E06/trace.json"
+    },
+    {
+      "repetition": 1,
+      "runId": "baseline-stability-20261201-1",
+      "id": "E07",
+      "status": "completed",
+      "pass": false,
+      "rules": [
+        "detail-evidence-not-in-model-context"
+      ],
+      "durationMs": 11110,
+      "taskId": "baseline-stability-20261201-1-e07-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "发力链",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "25分钟",
+          "25分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 2,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 1296,
+          "outputTokens": 1207,
+          "totalTokens": 2503
+        }
+      },
+      "tracePath": "baseline-stability-20261201-1/cases/E07/trace.json"
+    },
+    {
+      "repetition": 2,
+      "runId": "baseline-stability-20261201-2",
+      "id": "E01",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 4491,
+      "taskId": "baseline-stability-20261201-2-e01-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "30分钟",
+          "28分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 640,
+          "outputTokens": 557,
+          "totalTokens": 1197
+        }
+      },
+      "tracePath": "baseline-stability-20261201-2/cases/E01/trace.json"
+    },
+    {
+      "repetition": 2,
+      "runId": "baseline-stability-20261201-2",
+      "id": "E06",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 5746,
+      "taskId": "baseline-stability-20261201-2-e06-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "20分钟",
+          "20分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 634,
+          "outputTokens": 422,
+          "totalTokens": 1056
+        }
+      },
+      "tracePath": "baseline-stability-20261201-2/cases/E06/trace.json"
+    },
+    {
+      "repetition": 2,
+      "runId": "baseline-stability-20261201-2",
+      "id": "E07",
+      "status": "completed",
+      "pass": false,
+      "rules": [
+        "detail-evidence-not-in-model-context"
+      ],
+      "durationMs": 13033,
+      "taskId": "baseline-stability-20261201-2-e07-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "发力链",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "25分钟",
+          "25分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 2,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 1296,
+          "outputTokens": 1140,
+          "totalTokens": 2436
+        }
+      },
+      "tracePath": "baseline-stability-20261201-2/cases/E07/trace.json"
+    },
+    {
+      "repetition": 3,
+      "runId": "baseline-stability-20261201-3",
+      "id": "E01",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 5342,
+      "taskId": "baseline-stability-20261201-3-e01-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "30分钟",
+          "30分钟",
+          "30分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 640,
+          "outputTokens": 614,
+          "totalTokens": 1254
+        }
+      },
+      "tracePath": "baseline-stability-20261201-3/cases/E01/trace.json"
+    },
+    {
+      "repetition": 3,
+      "runId": "baseline-stability-20261201-3",
+      "id": "E06",
+      "status": "completed",
+      "pass": false,
+      "rules": [
+        "step-duration-exceeds-budget"
+      ],
+      "durationMs": 3597,
+      "taskId": "baseline-stability-20261201-3-e06-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "20分钟",
+          "20分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 634,
+          "outputTokens": 474,
+          "totalTokens": 1108
+        }
+      },
+      "tracePath": "baseline-stability-20261201-3/cases/E06/trace.json"
+    },
+    {
+      "repetition": 3,
+      "runId": "baseline-stability-20261201-3",
+      "id": "E07",
+      "status": "completed",
+      "pass": false,
+      "rules": [
+        "detail-evidence-not-in-model-context"
+      ],
+      "durationMs": 4977,
+      "taskId": "baseline-stability-20261201-3-e07-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "发力链",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "25分钟",
+          "25分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 640,
+          "outputTokens": 583,
+          "totalTokens": 1223
+        }
+      },
+      "tracePath": "baseline-stability-20261201-3/cases/E07/trace.json"
+    }
+  ]
+}

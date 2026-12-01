@@ -1,0 +1,132 @@
+{
+  "id": "E03",
+  "label": "发力链最低分并保持标准术语",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e03-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e03-task",
+    "report": {
+      "id": "baseline-live-20261201-e03-report",
+      "source": "course-fixture",
+      "confidence": 0.77,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 72,
+          "evidence": "击球点相对身体位置的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 48,
+          "evidence": "下肢、躯干与上肢衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 69,
+          "evidence": "回中时间与步幅的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 30,
+      "daysPerWeek": 2,
+      "equipment": [
+        "球拍",
+        "空地"
+      ]
+    },
+    "goal": "改善发力链"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e03-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 4772,
+    "usage": {
+      "inputTokens": 638,
+      "outputTokens": 538,
+      "totalTokens": 1176
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "优先改善发力链，在30分钟单次上限内安排2个可轮换训练日，兼顾击球时机与回位恢复。",
+      "priority": "发力链",
+      "weeklyGoal": "每周2次，每次30分钟，两个训练日轮换进行，重点练习发力链的躯干带动与上下肢顺序。",
+      "sessions": [
+        {
+          "name": "发力链分解与慢速挥拍",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息60秒",
+          "steps": [
+            "热身5分钟：原地踏步、肩绕环、髋绕环和手腕脚踝活动。",
+            "徒手慢速练习躯干转动带动上肢，每组8次，体会发力链由下肢到躯干再到手臂的顺序。",
+            "持拍慢速挥拍，每组10次，保持放松握拍，不追求速度。",
+            "对空挥拍整合练习，每组8次，注意击球时机与动作连贯。",
+            "结束整理3分钟：慢走和肩臂轻柔拉伸。"
+          ]
+        },
+        {
+          "name": "发力链节奏与回位整合",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息60秒",
+          "steps": [
+            "热身5分钟：原地小步跑、肩绕环和髋部活动。",
+            "徒手转体带动挥臂练习，每组8次，强调躯干先动、手臂随后。",
+            "持拍慢速挥拍结合启动回位，每组6次，回位后停顿再开始。",
+            "轻强度连续挥拍练习，每组8次，保持击球时机稳定和发力链顺序。",
+            "结束整理3分钟：慢走和上肢放松拉伸。"
+          ]
+        }
+      ],
+      "safety": "所有练习保持低强度；如出现疼痛、头晕或明显不适，立即停止并寻求专业帮助。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看视频，仅依据结构化评分与训练时间生成建议。",
+        "未评估具体动作细节，不能诊断伤病或提供医疗建议。",
+        "仅使用球拍和空地，未安排搭档、教练、发球机或墙面练习。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 4775,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E03/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 638,
+      "outputTokens": 538,
+      "totalTokens": 1176
+    }
+  },
+  "error": null
+}

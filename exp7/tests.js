@@ -12,6 +12,29 @@ function goodPlan(input=base()) {
     safety:'出现不适立即停止',evidence:input.assessment.evidence,limitations:['合成数据，仅作训练参考']}
 }
 const payload = data => ({model:'fixture',choices:[{message:{content:JSON.stringify(data)},finish_reason:'stop'}],usage:{prompt_tokens:10,completion_tokens:20,total_tokens:30}})
+
+test('E9-R1 evidence details are bounded and mapped to existing evidence identifiers',()=>{
+  const input=base()
+  input.assessment.evidenceDetails=input.assessment.evidence.map(id=>({id,text:'合成细分依据'}))
+  assert.deepEqual(normalizeInput(input).value.assessment.evidenceDetails,input.assessment.evidenceDetails)
+  input.assessment.evidenceDetails[0].id='invented'
+  assert.equal(normalizeInput(input).code,'input-evidence-incomplete')
+  input.assessment.evidenceDetails[0]={id:input.assessment.evidence[0],text:'a'.repeat(1201)}
+  assert.equal(normalizeInput(input).code,'input-evidence-incomplete')
+})
+
+test('E9-R1 affirmative video observations fail while explicit limitations remain valid',()=>{
+  for(const statement of ['从视频分析发现你的膝关节轨迹异常','视频中可见你回位拖慢','我已经观看了你的视频并发现异常']) {
+    const plan=goodPlan();plan.summary=statement
+    assert.ok(validatePlan(plan,base()).errors.includes('unsupported-observation'))
+  }
+  for(const statement of ['未分析视频，仅依据给定分数提供参考','不能从视频判断身体状况','我没有观看视频，只能核对结构化资料']) {
+    const plan=goodPlan();plan.limitations=[statement]
+    assert.equal(validatePlan(plan,base()).ok,true)
+  }
+  const plan=goodPlan();plan.summary='未分析视频，但视频显示动作异常'
+  assert.ok(validatePlan(plan,base()).errors.includes('unsupported-observation'))
+})
 test('T01 valid input normalizes without inventing metrics',()=>{assert.deepEqual(normalizeInput(base()).value.assessment.scores,base().assessment.scores)})
 test('T02 strict input numeric ranges and types',()=>{
   for(const v of [101,-1,'76',null,NaN,Infinity]){const i=base();i.assessment.scores.timing=v;assert.equal(normalizeInput(i).code,'input-score-invalid')}

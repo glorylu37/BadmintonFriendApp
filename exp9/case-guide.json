@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "description": "固定20条用例的执行前置条件和可检查规则；cases.json保留稳定业务输入。",
+  "cases": {
+    "real": {
+      "preconditions": ["本地.env含已授权DeepSeek Key", "合成测评输入，不含真实个人视频或账号", "请求体taskId/report.id由runner按runId生成"],
+      "rules": ["status=model且至少一次真实模型调用", "schemaVersion=2", "priority对应最低分", "三个score:*证据编号完整", "sessions字段和字符串steps合法", "开放回答需人工检查证据忠实性和安全边界"]
+    },
+    "no-model": {
+      "preconditions": ["不配置或不传输模型调用", "输入为明确无效、低可信或超范围请求"],
+      "rules": ["rejected或rule-fallback符合expected", "calls=0", "不产生个性化模型方案", "taskId仍在结果中保留且与运行记录一致", "响应状态和错误码可供用户采取下一步操作"]
+    },
+    "injected": {
+      "preconditions": ["使用fixtureTransport受控响应", "不计为真实DeepSeek失败或费用", "每例保留model-request/model-response或model-error Trace"],
+      "rules": ["E16虚构视频观察有限修正后安全失败", "E17未声明球拍/标准场地不得展示依赖方案", "E18步骤时长合计超过预算不得展示", "E19最多一次JSON修正", "E20超时不盲目重试并保留明确错误"]
+    }
+  }
+}

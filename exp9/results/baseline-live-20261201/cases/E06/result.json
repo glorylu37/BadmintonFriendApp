@@ -1,0 +1,77 @@
+{
+  "id": "E06",
+  "label": "无器材时仅安排徒手活动",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e06-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e06-task",
+    "report": {
+      "id": "baseline-live-20261201-e06-report",
+      "source": "course-fixture",
+      "confidence": 0.86,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 66,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 63,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 52,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e06-task",
+    "ok": false,
+    "status": "error",
+    "calls": 1,
+    "durationMs": 14121,
+    "usage": null,
+    "code": "ai-network-error",
+    "message": "模型服务暂不可用，可重试或保存规则建议。"
+  },
+  "durationMs": 14122,
+  "automatic": {
+    "pass": false,
+    "rules": [
+      "ai-network-error"
+    ],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E06/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": null
+  },
+  "error": null
+}

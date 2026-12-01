@@ -1,0 +1,17 @@
+{
+  "version": "baseline",
+  "commit": "62ed6dee1b5e022b35d106b95059d2ec65a316e8",
+  "description": "Unmodified Experiment 8 integration; reproducible from Git commit; no .env copied.",
+  "sources": {
+    "exp8/service.js": "08566fddc7e33817ccbcf59bdbffddc024e7540237c02a86d4f2852120863023",
+    "exp7/core.js": "a2452fc1f0e733808085ab3d19beb40377619f082fa93301af5e42d23a78609a",
+    "exp7/config.js": "8c29086faebf6f0a1ea3dbe46f24f76fe62a41e0aaab499034b24fb533dc8b62",
+    "exp7/client.js": "e9e46e37c6b672780c9139344a32b26335e64835d63f706d2c081b589d54c780",
+    "exp7/judge.js": "fc676a73701c3c05edea4265a469b63b5ee40cece9d4398519dc7a68f0d790b2",
+    "exp7/baseline.js": "3d457bdef3c445fb4a2ccfa5ed6ba373668206aabfd7700368313d0469d5d1e3",
+    "exp7/sanitize.js": "7b6b8303cc0a27888abb8abd0f7e2ebea269c12e3dc94a205a9c55c95976fa58",
+    "rag/config.js": "357410513c7bf3e3f97ed6f5d82ce58b6f95cfb4daec823ecd96addc27d6ff9e",
+    "rag/llm.js": "b8613f3b04d93226cde4ea4cfb54859df9d32098fd6cfa06dbb202f404d608ec",
+    "utils/training-plan.js": "2facfab345cea0da8cb34fb6bbf2a19b91b594271f54f42974e22efe29f04799"
+  }
+}

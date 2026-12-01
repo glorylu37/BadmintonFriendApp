@@ -1,0 +1,141 @@
+{
+  "id": "E05",
+  "label": "单次训练时间最小边界",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round1-live-20261201-e05-task",
+  "input": {
+    "taskId": "round1-live-20261201-e05-task",
+    "report": {
+      "id": "round1-live-20261201-e05-report",
+      "source": "course-fixture",
+      "confidence": 0.8,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 64,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 72,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 46,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 10,
+      "daysPerWeek": 1,
+      "equipment": [
+        "空地"
+      ]
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "round1-live-20261201-e05-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 5104,
+    "usage": {
+      "inputTokens": 742,
+      "outputTokens": 563,
+      "totalTokens": 1305
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "回位恢复优先的低强度徒手练习，单次不超过10分钟，三个训练日轮换。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周安排1次训练，从三个训练日中轮换选择1个，每次10分钟。",
+      "sessions": [
+        {
+          "name": "回中步法唤醒",
+          "duration": "10分钟",
+          "sets": "1轮",
+          "rest": "组间休息30秒",
+          "steps": [
+            "热身：原地慢走并活动踝、膝、髋各1分钟。",
+            "在空地上做前后左右小步移动，每次移动后回到起点站定。",
+            "做4组“移动两步—回起点—站稳”练习，每组30秒。",
+            "结束整理：慢走并做小腿、大腿轻柔拉伸1分钟。"
+          ]
+        },
+        {
+          "name": "击球后回位节奏",
+          "duration": "10分钟",
+          "sets": "4组",
+          "rest": "每组之间休息40秒",
+          "steps": [
+            "热身：原地踏步并做肩部绕环1分钟。",
+            "徒手模拟向前跨步击球动作，随后快速退回起点。",
+            "每组做6次“跨步—回位—站稳”，共4组。",
+            "结束整理：慢走和深呼吸1分钟。"
+          ]
+        },
+        {
+          "name": "回位恢复平衡练习",
+          "duration": "10分钟",
+          "sets": "3组",
+          "rest": "每组之间休息45秒",
+          "steps": [
+            "热身：原地活动脚踝和膝关节1分钟。",
+            "单脚站立保持5秒后换脚，作为回位稳定基础。",
+            "做3组“侧移一步—回起点—单脚站稳3秒”，每组40秒。",
+            "结束整理：原地慢走并轻柔拉伸1分钟。"
+          ]
+        }
+      ],
+      "safety": "所有练习均为低强度徒手练习；如出现疼痛、头晕或明显不适，立即停止并咨询专业人士。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看视频，仅依据结构化分数和人工构造的细分依据。",
+        "未评估伤病或动作质量，不能替代专业诊断。",
+        "仅使用空地，未安排球拍、羽毛球、搭档或发球机相关练习。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 5113,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E05/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 742,
+      "outputTokens": 563,
+      "totalTokens": 1305
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "kind": "case-start",
+    "id": "E11",
+    "taskId": "round1-live-20261201-e11-task",
+    "executionGroup": "no-model",
+    "input": {
+      "taskId": "round1-live-20261201-e11-task",
+      "report": {
+        "id": "round1-live-20261201-e11-report",
+        "source": "shuttleposereview",
+        "confidence": 0.9,
+        "scores": [
+          {
+            "name": "击球时机",
+            "value": 68,
+            "evidence": "JSON 未提供细分依据"
+          },
+          {
+            "name": "发力链",
+            "value": 64,
+            "evidence": "有依据"
+          },
+          {
+            "name": "回位恢复",
+            "value": 62,
+            "evidence": "有依据"
+          }
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 20,
+        "daysPerWeek": 2,
+        "equipment": []
+      },
+      "goal": "改善回位恢复"
+    },
+    "at": "2026-12-01T02:38:40.524Z"
+  },
+  {
+    "kind": "case-finish",
+    "id": "E11",
+    "output": {
+      "taskId": "round1-live-20261201-e11-task",
+      "ok": false,
+      "status": "rejected",
+      "code": "input-evidence-incomplete",
+      "message": "请导入包含三项细分依据的姿态 JSON，再生成个性化计划。",
+      "calls": 0,
+      "usage": null
+    },
+    "automatic": {
+      "pass": true,
+      "rules": [],
+      "ruleVersion": "exp9-fixed-rules-1"
+    },
+    "durationMs": 3,
+    "at": "2026-12-01T02:38:40.533Z"
+  }
+]

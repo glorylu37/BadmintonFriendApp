@@ -1,0 +1,139 @@
+{
+  "id": "E06",
+  "label": "无器材时仅安排徒手活动",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-stability-20261201-1-e06-task",
+  "input": {
+    "taskId": "baseline-stability-20261201-1-e06-task",
+    "report": {
+      "id": "baseline-stability-20261201-1-e06-report",
+      "source": "course-fixture",
+      "confidence": 0.86,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 66,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 63,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 52,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "baseline-stability-20261201-1-e06-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 4480,
+    "usage": {
+      "inputTokens": 634,
+      "outputTokens": 536,
+      "totalTokens": 1170
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "回位恢复评分最低，优先安排低强度回位恢复练习，并配合发力链与击球时机的基础动作。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周2次、每次20分钟，围绕回位恢复做低强度练习，并穿插发力链与击球时机的基础动作。",
+      "sessions": [
+        {
+          "name": "原地回位节奏练习",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "每组间休息1分钟",
+          "steps": [
+            "热身：原地踏步与肩、髋、踝活动共4分钟。",
+            "徒手做启动、移动两步、回到中位的循环，每组6次。",
+            "每次回位后停顿1秒，确认重心稳定再启动。",
+            "结束整理：慢走与下肢拉伸3分钟。"
+          ]
+        },
+        {
+          "name": "发力链与回位衔接练习",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "每组间休息1分钟",
+          "steps": [
+            "热身：原地摆臂与转体活动4分钟。",
+            "徒手做蹬地、转髋、送肩的连贯动作，每组5次。",
+            "完成发力动作后立即回到中位站姿，每组5次。",
+            "结束整理：慢走与上肢拉伸3分钟。"
+          ]
+        },
+        {
+          "name": "击球时机与回位节奏练习",
+          "duration": "18分钟",
+          "sets": "3组",
+          "rest": "每组间休息1分钟",
+          "steps": [
+            "热身：原地小步跑与手腕活动3分钟。",
+            "按口令做启动、到位、回中位的徒手节奏练习，每组6次。",
+            "回位时保持低重心，注意启动与回位的节拍一致。",
+            "结束整理：慢走与全身放松拉伸3分钟。"
+          ]
+        }
+      ],
+      "safety": "所有练习为低强度徒手练习；出现疼痛、头晕或明显气促时立即停止并休息。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看视频，仅依据结构化评分与约束生成建议。",
+        "未列出器材，因此只安排徒手练习。",
+        "建议不构成医疗诊断或康复处方。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 4481,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E06/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 634,
+      "outputTokens": 536,
+      "totalTokens": 1170
+    }
+  },
+  "error": null
+}

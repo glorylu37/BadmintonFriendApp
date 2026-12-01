@@ -1,0 +1,144 @@
+{
+  "id": "E07",
+  "label": "细分依据进入模型上下文且输出证据编号完整",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e07-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e07-task",
+    "report": {
+      "id": "baseline-live-20261201-e07-report",
+      "source": "course-fixture",
+      "confidence": 0.88,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 70,
+          "evidence": "E07_TIMING_DETAIL: contact_offset=0.18; 此文本仅为结构化测评依据"
+        },
+        {
+          "name": "发力链",
+          "value": 55,
+          "evidence": "E07_CHAIN_DETAIL: trunk_to_arm=0.42; 此文本仅为结构化测评依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 62,
+          "evidence": "E07_RECOVERY_DETAIL: return_time=1.4; 此文本仅为结构化测评依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 25,
+      "daysPerWeek": 3,
+      "equipment": [
+        "球拍",
+        "空地"
+      ]
+    },
+    "goal": "依据细分指标安排训练"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e07-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 9321,
+    "usage": {
+      "inputTokens": 640,
+      "outputTokens": 553,
+      "totalTokens": 1193
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "发力链得分最低，训练以徒手与持拍慢速协调为主，兼顾击球时机和回位恢复；每次不超过25分钟。",
+      "priority": "发力链",
+      "weeklyGoal": "每周3次，每次25分钟，三个训练日轮换进行，重点改善发力链。",
+      "sessions": [
+        {
+          "name": "发力链徒手协调",
+          "duration": "25分钟",
+          "sets": "2组",
+          "rest": "组间休息60秒",
+          "steps": [
+            "热身5分钟：原地踏步与肩、髋绕环。",
+            "徒手慢速模拟蹬地转体挥拍动作，体会从下肢到躯干的顺序，每组8次。",
+            "持拍空挥，保持放松握拍，慢速完成转体挥拍，每组8次。",
+            "结束整理3分钟：放松肩臂与腿部拉伸。"
+          ]
+        },
+        {
+          "name": "击球时机与挥拍节奏",
+          "duration": "25分钟",
+          "sets": "3组",
+          "rest": "组间休息45秒",
+          "steps": [
+            "热身5分钟：手腕、肩部活动和原地小步跑。",
+            "持拍空挥，按口令节奏完成引拍与挥拍，每组10次。",
+            "在空地上做前后移动中的慢速挥拍，注意挥拍时机，每组6次。",
+            "结束整理3分钟：深呼吸与上肢放松拉伸。"
+          ]
+        },
+        {
+          "name": "回位恢复与步法",
+          "duration": "25分钟",
+          "sets": "3组",
+          "rest": "组间休息50秒",
+          "steps": [
+            "热身5分钟：踝、膝、髋关节活动和侧向慢走。",
+            "在空地上做慢速前后移动并回到中心位置，每组6次。",
+            "持拍完成移动后回位再慢速挥拍，每组5次。",
+            "结束整理3分钟：小腿与大腿后侧拉伸。"
+          ]
+        }
+      ],
+      "safety": "所有练习保持低强度；如出现疼痛、头晕或明显不适，立即停止并咨询专业人士。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "仅依据结构化评分与训练时间生成建议，未观看视频。",
+        "不构成伤病诊断或医疗建议。",
+        "训练仅使用球拍和空地，未安排搭档、教练或发球机练习。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 9324,
+  "automatic": {
+    "pass": false,
+    "rules": [
+      "detail-evidence-not-in-model-context"
+    ],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E07/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 640,
+      "outputTokens": 553,
+      "totalTokens": 1193
+    }
+  },
+  "error": null
+}

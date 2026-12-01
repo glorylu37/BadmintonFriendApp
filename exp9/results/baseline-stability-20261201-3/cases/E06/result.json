@@ -1,0 +1,129 @@
+{
+  "id": "E06",
+  "label": "无器材时仅安排徒手活动",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-stability-20261201-3-e06-task",
+  "input": {
+    "taskId": "baseline-stability-20261201-3-e06-task",
+    "report": {
+      "id": "baseline-stability-20261201-3-e06-report",
+      "source": "course-fixture",
+      "confidence": 0.86,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 66,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 63,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 52,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "baseline-stability-20261201-3-e06-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 3595,
+    "usage": {
+      "inputTokens": 634,
+      "outputTokens": 474,
+      "totalTokens": 1108
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "优先改善回位恢复，兼顾发力链与击球时机；每周2次，每次不超过20分钟。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周安排2个可轮换训练日，每次20分钟，重点练习回位恢复，并轻度结合发力链与击球时机。",
+      "sessions": [
+        {
+          "name": "徒手回位节奏练习",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "每组间休息60秒",
+          "steps": [
+            "热身5分钟：原地踏步、肩部绕环和踝关节活动。",
+            "主要练习10分钟：徒手模拟击球后快速回到准备位，每组连续8次，强调回位恢复。",
+            "组间休息60秒，保持呼吸平稳。",
+            "结束整理5分钟：慢走和下肢静态拉伸。"
+          ]
+        },
+        {
+          "name": "徒手发力链与回位衔接",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "每组间休息60秒",
+          "steps": [
+            "热身5分钟：原地小步跑和躯干旋转。",
+            "主要练习10分钟：徒手模拟蹬地、转体、挥臂的发力链，每次结束后回到准备位，每组6次。",
+            "组间休息60秒，动作幅度以舒适为准。",
+            "结束整理5分钟：慢走和肩背拉伸。"
+          ]
+        }
+      ],
+      "safety": "所有练习均为低强度徒手练习；如出现疼痛、头晕、胸闷或明显不适，立即停止并寻求专业帮助。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化评分与约束生成建议。",
+        "未列出羽毛球、球拍、搭档、教练、发球机、墙面或镜子等器材与人员，因此仅安排徒手练习。",
+        "建议不能用于诊断伤病或替代医疗意见。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 3597,
+  "automatic": {
+    "pass": false,
+    "rules": [
+      "step-duration-exceeds-budget"
+    ],
+    "ruleVersion": "exp9-fixed-rules-1"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E06/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 634,
+      "outputTokens": 474,
+      "totalTokens": 1108
+    }
+  },
+  "error": null
+}

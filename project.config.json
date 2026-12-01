@@ -35,6 +35,10 @@
         "value": "exp8"
       },
       {
+        "type": "folder",
+        "value": "exp9"
+      },
+      {
         "type": "file",
         "value": ".env"
       },

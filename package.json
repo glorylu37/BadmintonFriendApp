@@ -19,6 +19,11 @@
     "exp6:live": "node agent/cli.js",
     "exp6:test": "node --test agent/tests.js",
     "exp6:report": "node scripts/exp6-report.js",
-    "exp6:all": "node scripts/exp6-pipeline.js"
+    "exp6:all": "node scripts/exp6-pipeline.js",
+    "exp9:prepare": "node exp9/prepare-baseline.js",
+    "exp9:eval": "node exp9/run-eval.js",
+    "exp9:test": "node --test exp9/tests.js",
+    "exp9:compare": "node exp9/compare.js",
+    "exp9:stability": "node exp9/stability.js"
   }
 }

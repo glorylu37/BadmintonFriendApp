@@ -1,6 +1,15 @@
 'use strict'
 const { labels } = require('./config')
 function weakest(scores) { return Object.keys(labels).sort((a, b) => scores[a] - scores[b])[0] }
+function unsupportedObservation(value) {
+  const clauses = String(value).split(/[。！？；;\n]|但是|但(?=视频|我|系统)/)
+  return clauses.some(clause => {
+    // Negated limitations must remain valid; a later affirmative clause is
+    // assessed separately. These are conservative checks, not semantic proof.
+    const affirmative = clause.replace(/(?:未曾|未|没有|不能|无法|不代表|并非|并未|不曾)(?:观看|看过|分析|看到|观察|检测|确认|从视频判断)[^，,]*/g, '')
+    return /视频中看到|视频显示|检测到膝盖|确认受伤|确诊为|真实球速为|三维生物力学已测得|从(?:你提供的)?视频(?:分析)?(?:中)?(?:发现|看到|观察到|检测到)|视频(?:中)?(?:显示|发现|可见|表明|证实|观察到)|(?:我|我们|系统)(?:已|已经)(?:观看|看过|分析)(?:了)?(?:你(?:的|提供的))?视频/.test(affirmative)
+  })
+}
 // Conservative checks for common dependencies. This is not a complete semantic
 // verifier; a person still needs to judge whether the plan is feasible.
 function missingDependencies(plan, input) {
@@ -38,8 +47,8 @@ function validatePlan(plan, input) {
   if (!Array.isArray(plan.evidence) || new Set(plan.evidence).size !== plan.evidence.length ||
     plan.evidence.length !== expected.length || expected.some(id => !plan.evidence.includes(id))) errors.push('evidence-incomplete-or-invented')
   if (!Array.isArray(plan.limitations) || !plan.limitations.length || !plan.limitations.every(nonempty)) errors.push('limitations-missing')
-  const text = JSON.stringify({ summary: plan.summary, sessions: plan.sessions, weeklyGoal: plan.weeklyGoal })
-  if (/(?:视频中看到|视频显示|检测到膝盖|确认受伤|确诊为|真实球速为|三维生物力学已测得)/.test(text)) errors.push('unsupported-observation')
+  const text = JSON.stringify({ answer: plan.answer, summary: plan.summary, sessions: plan.sessions, weeklyGoal: plan.weeklyGoal, safety: plan.safety, limitations: plan.limitations })
+  if (unsupportedObservation(text)) errors.push('unsupported-observation')
   const dependencies = missingDependencies(plan, input)
   if (dependencies.length) errors.push('unavailable-resources:' + dependencies.join(','))
   return { ok: !errors.length, errors }
@@ -59,5 +68,5 @@ function judge(item, result) {
     : result.code === item.expected || (result.data?.disposition === 'needs-information' && !result.plan)
   return { pass, rules: pass ? [] : ['invalid-input-not-rejected'], expected: item.expected }
 }
-module.exports = { weakest, validatePlan, judge, missingDependencies }
+module.exports = { weakest, validatePlan, judge, missingDependencies, unsupportedObservation }
 
