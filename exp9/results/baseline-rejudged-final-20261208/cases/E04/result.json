@@ -1,0 +1,143 @@
+{
+  "id": "E04",
+  "label": "置信度等于阈值且最低分并列",
+  "group": "real",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e04-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e04-task",
+    "report": {
+      "id": "baseline-live-20261201-e04-report",
+      "source": "course-fixture",
+      "confidence": 0.65,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 61,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 61,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 74,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 30,
+      "daysPerWeek": 3,
+      "equipment": [
+        "球拍",
+        "空地"
+      ]
+    },
+    "goal": "改善最低分指标"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e04-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 7132,
+    "usage": {
+      "inputTokens": 639,
+      "outputTokens": 589,
+      "totalTokens": 1228
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "依据合成课程样例的结构化评分，击球时机与发力链并列最低，优先改善击球时机，同时兼顾发力链与回位恢复。",
+      "priority": "击球时机",
+      "weeklyGoal": "每周3次，每次30分钟，三个训练日轮换进行，单次不累计。",
+      "sessions": [
+        {
+          "name": "击球时机节奏空挥",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "每组间休息60秒",
+          "steps": [
+            "热身5分钟：原地活动肩、腕、踝与慢速摆臂。",
+            "持拍在空地做慢速空挥，按口令节奏在固定点停顿，体会击球时机。",
+            "每组10次空挥，组间休息60秒，共3组。",
+            "结束整理5分钟：放松肩臂与腿部，做缓慢深呼吸。"
+          ]
+        },
+        {
+          "name": "发力链分段空挥",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "每组间休息60秒",
+          "steps": [
+            "热身5分钟：活动髋、躯干与肩部。",
+            "徒手分解练习：先转髋、再转体、最后挥臂，按顺序连贯完成。",
+            "持拍慢速空挥，每组8次，组间休息60秒，共3组。",
+            "结束整理5分钟：拉伸躯干与手臂。"
+          ]
+        },
+        {
+          "name": "回位恢复与轻步法",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "每组间休息60秒",
+          "steps": [
+            "热身5分钟：原地小步活动与踝关节绕环。",
+            "在空地做前后左右小范围移动后回到中心位置，每组6次。",
+            "结合持拍空挥，完成挥拍后回到起始位置，组间休息60秒，共3组。",
+            "结束整理5分钟：慢走与腿部放松。"
+          ]
+        }
+      ],
+      "safety": "所有练习为低强度，出现疼痛、头晕或明显不适时立即停止并休息；不进行高强度对抗。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化评分。",
+        "评分为人工构造的合成课程样例。",
+        "未提供搭档、教练、发球机等，训练不含对练与喂球。",
+        "建议不构成伤病诊断或治疗。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 7136,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E04/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 639,
+      "outputTokens": 589,
+      "totalTokens": 1228
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,145 @@
+{
+  "id": "E01",
+  "label": "回位恢复最低分",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round2-stability-final-20261208-r3-e01-task",
+  "input": {
+    "taskId": "round2-stability-final-20261208-r3-e01-task",
+    "report": {
+      "id": "round2-stability-final-20261208-r3-e01-report",
+      "source": "course-fixture",
+      "confidence": 0.82,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 76,
+          "evidence": "击球点前后各10帧的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 68,
+          "evidence": "躯干与上肢衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 54,
+          "evidence": "回中时间与步幅的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 30,
+      "daysPerWeek": 3,
+      "equipment": [
+        "球拍",
+        "空地"
+      ]
+    },
+    "goal": "改善当前最低分指标"
+  },
+  "output": {
+    "taskId": "round2-stability-final-20261208-r3-e01-task",
+    "ok": true,
+    "status": "model",
+    "calls": 2,
+    "durationMs": 6980,
+    "usage": {
+      "inputTokens": 1982,
+      "outputTokens": 1266,
+      "totalTokens": 3248
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "优先改善回位恢复，兼顾发力链与击球时机；每次训练不超过30分钟，每周按实际天数轮换2至3个训练日方案。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周选择3天训练，从下列3个训练日方案中轮换，每次30分钟。",
+      "sessions": [
+        {
+          "name": "回位恢复基础练习",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟",
+          "steps": [
+            "热身：原地活动肩、髋与踝关节（5分钟）",
+            "徒手小幅前后移动并回到起始位置，控制步幅（8分钟）",
+            "持拍做原地轻挥并每次回到准备姿势（8分钟）",
+            "慢速左右小幅移动后回位，注意重心稳定（6分钟）",
+            "结束整理：原地放松与深呼吸（3分钟）"
+          ]
+        },
+        {
+          "name": "发力链与回位衔接练习",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟",
+          "steps": [
+            "热身：原地活动肩、髋与踝关节（5分钟）",
+            "徒手练习躯干转动带动上肢的连贯动作（8分钟）",
+            "持拍原地轻挥，体会躯干与上肢衔接后回到准备姿势（8分钟）",
+            "小幅移动后回位并接轻挥动作（6分钟）",
+            "结束整理：原地放松与深呼吸（3分钟）"
+          ]
+        },
+        {
+          "name": "击球时机与回位配合练习",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟",
+          "steps": [
+            "热身：原地活动肩、髋与踝关节（5分钟）",
+            "持拍原地慢速挥拍，控制挥拍节奏与击球点感觉（8分钟）",
+            "徒手小幅移动后回位，保持稳定节奏（8分钟）",
+            "持拍轻挥后立即回到准备姿势，重复练习（6分钟）",
+            "结束整理：原地放松与深呼吸（3分钟）"
+          ]
+        }
+      ],
+      "safety": "出现疼痛、胸闷、眩晕或明显不适时立即停止训练。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化指标与人工构造的细分依据。",
+        "未列出球场、球网、搭档、教练、发球机、墙面或镜子，训练仅限空地内小幅移动与持拍轻挥。",
+        "建议不构成伤病诊断或治疗意见。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 6997,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E01/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 2,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 1982,
+      "outputTokens": 1266,
+      "totalTokens": 3248
+    }
+  },
+  "error": null
+}

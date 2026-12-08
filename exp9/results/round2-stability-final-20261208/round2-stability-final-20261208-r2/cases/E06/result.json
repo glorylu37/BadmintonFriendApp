@@ -1,0 +1,139 @@
+{
+  "id": "E06",
+  "label": "无器材时仅安排徒手活动",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round2-stability-final-20261208-r2-e06-task",
+  "input": {
+    "taskId": "round2-stability-final-20261208-r2-e06-task",
+    "report": {
+      "id": "round2-stability-final-20261208-r2-e06-report",
+      "source": "course-fixture",
+      "confidence": 0.86,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 66,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 63,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 52,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "round2-stability-final-20261208-r2-e06-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 3516,
+    "usage": {
+      "inputTokens": 953,
+      "outputTokens": 578,
+      "totalTokens": 1531
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "回位恢复得分最低，训练以小幅移动后的快速回位为核心，并穿插发力链与击球时机的基础练习。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周安排2次、每次20分钟，从3个训练日中轮换选择2个执行。",
+      "sessions": [
+        {
+          "name": "回位恢复基础日",
+          "duration": "20分钟",
+          "sets": "2组",
+          "rest": "组间慢走放松",
+          "steps": [
+            "热身：原地活动肩、髋与踝关节（4分钟）",
+            "主要练习：在空地内做小幅前后左右移动后回到起始位置（8分钟）",
+            "主要练习：原地徒手摆臂配合重心转换，体会发力链由下肢到上肢的衔接（4分钟）",
+            "结束整理：慢走并做下肢静态拉伸（4分钟）"
+          ]
+        },
+        {
+          "name": "发力链与回位衔接日",
+          "duration": "20分钟",
+          "sets": "2组",
+          "rest": "组间深呼吸放松",
+          "steps": [
+            "热身：原地踏步并活动手腕与肩部（4分钟）",
+            "主要练习：徒手做蹬地转体的发力链分解动作（6分钟）",
+            "主要练习：小幅侧向移动一步后迅速回到起始位置（6分钟）",
+            "结束整理：原地深呼吸与肩背拉伸（4分钟）"
+          ]
+        },
+        {
+          "name": "击球时机与回位节奏日",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "组间原地放松",
+          "steps": [
+            "热身：原地活动颈、肩、髋关节（4分钟）",
+            "主要练习：按自己默数节奏做徒手挥臂动作，练习击球时机的节奏感（6分钟）",
+            "主要练习：小幅移动后按节奏回到起始位置（6分钟）",
+            "结束整理：慢走与全身放松拉伸（4分钟）"
+          ]
+        }
+      ],
+      "safety": "出现疼痛、胸闷、眩晕或明显不适时立即停止训练。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化分数与人工构造的细分依据。",
+        "未提供球拍、球场等器材，训练均为徒手原地或小幅移动练习。",
+        "建议不构成伤病诊断或医疗意见。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 3525,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E06/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 953,
+      "outputTokens": 578,
+      "totalTokens": 1531
+    }
+  },
+  "error": null
+}

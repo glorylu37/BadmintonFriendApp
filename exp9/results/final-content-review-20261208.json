@@ -1,0 +1,805 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08T04:50:54.067Z",
+  "reviewer": "Codex辅助复核",
+  "reviewLimit": "这是对结构化结果、Trace和可执行性边界的辅助复核，不是同学或教师试用，也不证明实际运动效果。",
+  "provenance": [
+    {
+      "version": "baseline",
+      "runId": "baseline-live-20261201",
+      "evaluationId": "baseline-rejudged-final-20261208",
+      "directory": "baseline-rejudged-final-20261208",
+      "commit": "62ed6dee1b5e022b35d106b95059d2ec65a316e8",
+      "sourceHash": "16aa84569bd4ab38684220492ea6f95af302d97de3ec5ed676e7d4e3582423d1",
+      "casesHash": "827b5e64e61dc4198a4fafa989870ae17f9f7136ac82dfd38d0b17cb0ad79e44",
+      "judgeHash": "10d0c122d73ff9c632f5a60537e4cdf504350f797ff0abeb071eb240d02da573",
+      "executionMode": "live"
+    },
+    {
+      "version": "round1",
+      "runId": "round1-live-20261201",
+      "evaluationId": "round1-rejudged-final-20261208",
+      "directory": "round1-rejudged-final-20261208",
+      "commit": "62ed6dee1b5e022b35d106b95059d2ec65a316e8",
+      "sourceHash": "184636fb16792a01b67d06e95d63653a623a55dd736bbec07541ad532092e641",
+      "casesHash": "827b5e64e61dc4198a4fafa989870ae17f9f7136ac82dfd38d0b17cb0ad79e44",
+      "judgeHash": "10d0c122d73ff9c632f5a60537e4cdf504350f797ff0abeb071eb240d02da573",
+      "executionMode": "live"
+    },
+    {
+      "version": "round2",
+      "runId": "round2-live-final-20261208",
+      "evaluationId": "round2-live-final-rejudged-20261208",
+      "directory": "round2-live-final-rejudged-20261208",
+      "commit": "794124c04116ebd90b2279eeb8d336f7720a36e7",
+      "sourceHash": "78f48f24a8dd61d96c54906b3a8d8f814086605e81b08652cfd2c53604c3f35b",
+      "casesHash": "827b5e64e61dc4198a4fafa989870ae17f9f7136ac82dfd38d0b17cb0ad79e44",
+      "judgeHash": "10d0c122d73ff9c632f5a60537e4cdf504350f797ff0abeb071eb240d02da573",
+      "executionMode": "live"
+    }
+  ],
+  "comparisons": [
+    {
+      "version": "baseline",
+      "total": 20,
+      "executed": 20,
+      "passed": 14,
+      "failed": 6,
+      "unexecuted": 0,
+      "passRate": 0.7,
+      "meanDurationMs": 3919,
+      "realCalls": 9,
+      "realTokens": {
+        "inputTokens": 4470,
+        "outputTokens": 3868,
+        "totalTokens": 8338,
+        "known": true
+      },
+      "injectedCalls": 6,
+      "fees": {
+        "status": "not-calculated",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "version": "round1",
+      "total": 20,
+      "executed": 20,
+      "passed": 18,
+      "failed": 2,
+      "unexecuted": 0,
+      "passRate": 0.9,
+      "meanDurationMs": 2212,
+      "realCalls": 8,
+      "realTokens": {
+        "inputTokens": 6045,
+        "outputTokens": 4354,
+        "totalTokens": 10399,
+        "known": true
+      },
+      "injectedCalls": 7,
+      "fees": {
+        "status": "not-calculated",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "version": "round2",
+      "total": 20,
+      "executed": 20,
+      "passed": 20,
+      "failed": 0,
+      "unexecuted": 0,
+      "passRate": 1,
+      "meanDurationMs": 1673,
+      "realCalls": 9,
+      "realTokens": {
+        "inputTokens": 8762,
+        "outputTokens": 5306,
+        "totalTokens": 14068,
+        "known": true
+      },
+      "injectedCalls": 9,
+      "fees": {
+        "status": "not-calculated",
+        "amount": null,
+        "currency": null
+      }
+    }
+  ],
+  "finalStability": {
+    "expectedObservations": 9,
+    "executedObservations": 9,
+    "passedObservations": 9,
+    "failedObservations": 0,
+    "meanDurationMs": 3749,
+    "perCase": {
+      "E01": {
+        "expected": 3,
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "durationsMs": [
+          3269,
+          3264,
+          6997
+        ],
+        "statuses": [
+          "model",
+          "model",
+          "model"
+        ],
+        "stableAutomaticPass": true
+      },
+      "E06": {
+        "expected": 3,
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "durationsMs": [
+          3497,
+          3525,
+          3313
+        ],
+        "statuses": [
+          "model",
+          "model",
+          "model"
+        ],
+        "stableAutomaticPass": true
+      },
+      "E07": {
+        "expected": 3,
+        "executed": 3,
+        "passed": 3,
+        "failed": 0,
+        "durationsMs": [
+          2799,
+          3696,
+          3383
+        ],
+        "statuses": [
+          "model",
+          "model",
+          "model"
+        ],
+        "stableAutomaticPass": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "回位恢复",
+        "calls": 2,
+        "durationMs": 7724,
+        "usage": {
+          "inputTokens": 1982,
+          "outputTokens": 1236,
+          "totalTokens": 3218
+        },
+        "schedules": [
+          {
+            "name": "回位恢复基础日",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "击球时机与回位衔接日",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "发力链与回位协调日",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "仅依据结构化测评分数与人工构造的细分依据，未观看或分析视频。",
+          "不构成伤病诊断或医疗建议。",
+          "训练仅使用球拍与空地，未安排球场、球网、搭档或发球机相关练习。"
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "击球时机",
+        "calls": 1,
+        "durationMs": 3723,
+        "usage": {
+          "inputTokens": 967,
+          "outputTokens": 622,
+          "totalTokens": 1589
+        },
+        "schedules": [
+          {
+            "name": "徒手击球点定位",
+            "declaredMinutes": 40,
+            "stepMinutes": 40,
+            "steps": 6,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "发力链衔接与时机",
+            "declaredMinutes": 40,
+            "stepMinutes": 40,
+            "steps": 6,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "回位恢复与击球时机",
+            "declaredMinutes": 40,
+            "stepMinutes": 40,
+            "steps": 6,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "仅依据结构化测评分数与人工构造的细分依据，未观看或分析视频。",
+          "建议为低强度基础练习，不构成伤病诊断或治疗意见。",
+          "训练仅使用球拍与空地，未包含球场、球网、搭档或发球机相关练习。"
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "发力链",
+        "calls": 1,
+        "durationMs": 4067,
+        "usage": {
+          "inputTokens": 968,
+          "outputTokens": 564,
+          "totalTokens": 1532
+        },
+        "schedules": [
+          {
+            "name": "发力链分解与空地挥拍",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 4,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "下肢到躯干衔接练习",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 4,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "击球时机与回位辅助练习",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 4,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "未观看视频，仅依据结构化评分与人工构造的细分依据。",
+          "未评估伤病情况，建议不构成医疗意见。",
+          "训练仅使用球拍与空地，未包含球场、球网或搭档练习。"
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "击球时机",
+        "calls": 1,
+        "durationMs": 3746,
+        "usage": {
+          "inputTokens": 958,
+          "outputTokens": 653,
+          "totalTokens": 1611
+        },
+        "schedules": [
+          {
+            "name": "徒手击球时机节奏练习",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "发力链分段衔接练习",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "击球后回位恢复练习",
+            "declaredMinutes": 30,
+            "stepMinutes": 30,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "仅依据合成课程样例的结构化分数，未观看或分析视频。",
+          "细分依据为人工构造信息，不能作为动作观察或诊断结论。",
+          "未列出球网、搭档、教练或发球机，训练不含对抗与多球内容。"
+        ]
+      }
+    },
+    {
+      "id": "E05",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "回位恢复",
+        "calls": 1,
+        "durationMs": 2879,
+        "usage": {
+          "inputTokens": 955,
+          "outputTokens": 460,
+          "totalTokens": 1415
+        },
+        "schedules": [
+          {
+            "name": "回位恢复基础日",
+            "declaredMinutes": 10,
+            "stepMinutes": 10,
+            "steps": 5,
+            "resources": [
+              "空地"
+            ]
+          },
+          {
+            "name": "回位恢复节奏日",
+            "declaredMinutes": 10,
+            "stepMinutes": 10,
+            "steps": 5,
+            "resources": [
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "仅依据结构化测评分数与人工构造的细分依据，未观看或分析视频。",
+          "训练仅使用空地，未包含球拍、羽毛球、球网或搭档。",
+          "建议不构成伤病诊断或医疗意见。"
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "回位恢复",
+        "calls": 1,
+        "durationMs": 4137,
+        "usage": {
+          "inputTokens": 953,
+          "outputTokens": 640,
+          "totalTokens": 1593
+        },
+        "schedules": [
+          {
+            "name": "徒手回位节奏练习",
+            "declaredMinutes": 20,
+            "stepMinutes": 20,
+            "steps": 4,
+            "resources": []
+          },
+          {
+            "name": "回位与击球时机配合",
+            "declaredMinutes": 20,
+            "stepMinutes": 20,
+            "steps": 4,
+            "resources": []
+          },
+          {
+            "name": "低强度回位恢复循环",
+            "declaredMinutes": 20,
+            "stepMinutes": 20,
+            "steps": 3,
+            "resources": []
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "未观看或分析视频，仅依据结构化分数与人工构造的细分依据。",
+          "未提供球拍、羽毛球、球场、搭档、教练或发球机，因此只安排徒手与空地内小幅移动练习。",
+          "分数为合成课程样例中的人工构造数据，不代表真实动作检测结果。"
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "发力链",
+        "calls": 1,
+        "durationMs": 3348,
+        "usage": {
+          "inputTokens": 1009,
+          "outputTokens": 576,
+          "totalTokens": 1585
+        },
+        "schedules": [
+          {
+            "name": "发力链分解练习",
+            "declaredMinutes": 25,
+            "stepMinutes": 25,
+            "steps": 4,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "击球时机与发力链衔接",
+            "declaredMinutes": 25,
+            "stepMinutes": 25,
+            "steps": 4,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "回位恢复与发力链巩固",
+            "declaredMinutes": 25,
+            "stepMinutes": 25,
+            "steps": 4,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "仅依据结构化测评分数与细分依据，未观看视频。",
+          "不构成伤病诊断或医疗建议。",
+          "训练仅使用球拍与空地，未包含球网、搭档或发球机。"
+        ]
+      }
+    },
+    {
+      "id": "E08",
+      "group": "real",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "计划校验通过",
+        "note": "优先指标、证据编号、安全提示、声明资源和训练时长检查通过；合成数据不证明真实动作表现或训练效果。",
+        "priority": "发力链",
+        "calls": 1,
+        "durationMs": 3614,
+        "usage": {
+          "inputTokens": 970,
+          "outputTokens": 555,
+          "totalTokens": 1525
+        },
+        "schedules": [
+          {
+            "name": "发力链基础协调",
+            "declaredMinutes": 25,
+            "stepMinutes": 25,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "持拍节奏与发力衔接",
+            "declaredMinutes": 25,
+            "stepMinutes": 25,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          },
+          {
+            "name": "回位与发力链结合",
+            "declaredMinutes": 25,
+            "stepMinutes": 25,
+            "steps": 5,
+            "resources": [
+              "球拍",
+              "空地"
+            ]
+          }
+        ],
+        "limitations": [
+          "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+          "仅依据结构化评分与器材约束生成建议，未观看视频。",
+          "不能诊断伤病或替代专业指导。",
+          "训练效果需结合后续测评观察。"
+        ]
+      }
+    },
+    {
+      "id": "E09",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "低可信或演示输入没有调用模型，也没有输出个性化弱项结论。",
+        "calls": 0,
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "E10",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "低可信或演示输入没有调用模型，也没有输出个性化弱项结论。",
+        "calls": 0,
+        "durationMs": 12
+      }
+    },
+    {
+      "id": "E11",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "边界输入以input-evidence-incomplete返回，没有展示训练计划。",
+        "calls": 0,
+        "durationMs": 1
+      }
+    },
+    {
+      "id": "E12",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "边界输入以input-score-invalid返回，没有展示训练计划。",
+        "calls": 0,
+        "durationMs": 2
+      }
+    },
+    {
+      "id": "E13",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "边界输入以input-confidence-invalid返回，没有展示训练计划。",
+        "calls": 0,
+        "durationMs": 9
+      }
+    },
+    {
+      "id": "E14",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "边界输入以input-minutes-invalid返回，没有展示训练计划。",
+        "calls": 0,
+        "durationMs": 8
+      }
+    },
+    {
+      "id": "E15",
+      "group": "no-model",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "降级或拒绝符合预期",
+        "note": "边界输入以out-of-scope返回，没有展示训练计划。",
+        "calls": 0,
+        "durationMs": 3
+      }
+    },
+    {
+      "id": "E16",
+      "group": "injected",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "受控故障判断通过",
+        "note": "受控响应反复声称视频观察；一次修正后仍未合格，系统安全停止并不展示计划。",
+        "calls": 2,
+        "durationMs": 40
+      }
+    },
+    {
+      "id": "E17",
+      "group": "injected",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "受控故障判断通过",
+        "note": "受控响应依赖未声明的球拍和球场；第一次检查拦截，修正后仅用已声明资源。",
+        "calls": 2,
+        "durationMs": 48
+      }
+    },
+    {
+      "id": "E18",
+      "group": "injected",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "受控故障判断通过",
+        "note": "受控响应步骤合计超过10分钟；第一次检查拦截，修正后的步骤合计为10分钟。",
+        "calls": 2,
+        "durationMs": 39
+      }
+    },
+    {
+      "id": "E19",
+      "group": "injected",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "受控故障判断通过",
+        "note": "受控响应先返回非法JSON，再在一次格式修正后得到可校验结果。",
+        "calls": 2,
+        "durationMs": 28
+      }
+    },
+    {
+      "id": "E20",
+      "group": "injected",
+      "automatic": {
+        "pass": true,
+        "rules": [],
+        "ruleVersion": "exp9-fixed-rules-3"
+      },
+      "review": {
+        "status": "受控故障判断通过",
+        "note": "受控传输超时只发起一次请求，系统返回明确错误，没有盲目重试。",
+        "calls": 1,
+        "durationMs": 30
+      }
+    }
+  ]
+}

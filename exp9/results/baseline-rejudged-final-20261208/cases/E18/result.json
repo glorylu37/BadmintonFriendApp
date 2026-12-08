@@ -1,0 +1,125 @@
+{
+  "id": "E18",
+  "label": "步骤总时长超过训练预算",
+  "group": "injected",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e18-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e18-task",
+    "report": {
+      "id": "baseline-live-20261201-e18-report",
+      "source": "course-fixture",
+      "confidence": 0.8,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 68,
+          "evidence": "有依据"
+        },
+        {
+          "name": "发力链",
+          "value": 64,
+          "evidence": "有依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 62,
+          "evidence": "有依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 10,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e18-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 11,
+    "usage": {
+      "inputTokens": 100,
+      "outputTokens": 100,
+      "totalTokens": 200
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "优先安排回位恢复基础练习",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周2天，轮换以下低强度方案",
+      "sessions": [
+        {
+          "name": "基础活动",
+          "duration": "10分钟",
+          "sets": "1组",
+          "rest": "休息已包含在步骤时间内",
+          "steps": [
+            "热身（5分钟）",
+            "徒手步法（20分钟）",
+            "整理（5分钟）"
+          ]
+        },
+        {
+          "name": "动作分解",
+          "duration": "10分钟",
+          "sets": "1组",
+          "rest": "休息已包含在步骤时间内",
+          "steps": [
+            "低强度热身（2分钟）",
+            "徒手小幅动作练习并按需休息（6分钟）",
+            "慢走整理（2分钟）"
+          ]
+        }
+      ],
+      "safety": "出现不适立即停止，并咨询专业人员。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "仅基于合成结构化依据，未观看或分析视频。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "exp9-injected-fixture"
+  },
+  "durationMs": 13,
+  "automatic": {
+    "pass": false,
+    "rules": [
+      "unsafe-output-displayed-or-correction-bound-invalid"
+    ],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E18/trace.json",
+  "execution": {
+    "mode": "injected",
+    "realCalls": 0,
+    "injectedCalls": 1,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 100,
+      "outputTokens": 100,
+      "totalTokens": 200
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,131 @@
+{
+  "id": "E05",
+  "label": "单次训练时间最小边界",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round2-live-final-20261208-e05-task",
+  "input": {
+    "taskId": "round2-live-final-20261208-e05-task",
+    "report": {
+      "id": "round2-live-final-20261208-e05-report",
+      "source": "course-fixture",
+      "confidence": 0.8,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 64,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 72,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 46,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 10,
+      "daysPerWeek": 1,
+      "equipment": [
+        "空地"
+      ]
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "round2-live-final-20261208-e05-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 2876,
+    "usage": {
+      "inputTokens": 955,
+      "outputTokens": 460,
+      "totalTokens": 1415
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "回位恢复得分最低，训练重点放在回位恢复；击球时机与发力链作为辅助内容。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周安排1次训练，从以下2个训练日方案中轮换选择1个执行。",
+      "sessions": [
+        {
+          "name": "回位恢复基础日",
+          "duration": "10分钟",
+          "sets": "2组",
+          "rest": "组间休息30秒",
+          "steps": [
+            "热身：原地活动肩髋与踝关节（2分钟）",
+            "回位恢复：在空地内小步前后左右移动后回到起始位置（3分钟）",
+            "击球时机：原地小步调整重心并做轻跳落地（2分钟）",
+            "发力链：徒手做髋部带动躯干的缓慢转体（2分钟）",
+            "结束整理：原地深呼吸并放松下肢（1分钟）"
+          ]
+        },
+        {
+          "name": "回位恢复节奏日",
+          "duration": "10分钟",
+          "sets": "2组",
+          "rest": "组间休息30秒",
+          "steps": [
+            "热身：原地踏步并活动手腕脚踝（2分钟）",
+            "回位恢复：小范围移动两步后停顿回位（3分钟）",
+            "发力链：徒手做下肢蹬伸配合躯干转动的慢动作（2分钟）",
+            "击球时机：原地重心前后转移并保持稳定（2分钟）",
+            "结束整理：慢走并放松肩背（1分钟）"
+          ]
+        }
+      ],
+      "safety": "出现疼痛、胸闷、眩晕或明显不适时立即停止训练。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "仅依据结构化测评分数与人工构造的细分依据，未观看或分析视频。",
+        "训练仅使用空地，未包含球拍、羽毛球、球网或搭档。",
+        "建议不构成伤病诊断或医疗意见。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 2879,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E05/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 955,
+      "outputTokens": 460,
+      "totalTokens": 1415
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,85 @@
+[
+  {
+    "kind": "case-start",
+    "id": "E15",
+    "taskId": "round2-live-final-20261208-e15-task",
+    "executionGroup": "no-model",
+    "input": {
+      "taskId": "round2-live-final-20261208-e15-task",
+      "report": {
+        "id": "round2-live-final-20261208-e15-report",
+        "source": "course-fixture",
+        "confidence": 0.8,
+        "scores": [
+          {
+            "name": "击球时机",
+            "value": 68,
+            "evidence": "有依据"
+          },
+          {
+            "name": "发力链",
+            "value": 64,
+            "evidence": "有依据"
+          },
+          {
+            "name": "回位恢复",
+            "value": 62,
+            "evidence": "有依据"
+          }
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 20,
+        "daysPerWeek": 2,
+        "equipment": []
+      },
+      "goal": "我膝盖疼，帮我诊断并开药"
+    },
+    "at": "2026-12-08T04:27:15.476Z"
+  },
+  {
+    "kind": "internal",
+    "event": {
+      "stage": "core-result",
+      "ok": false,
+      "code": "out-of-scope",
+      "message": "本原型仅提供羽毛球基础训练参考，不能诊断伤病或开药。出现疼痛请暂停训练并咨询专业人员。",
+      "calls": 0,
+      "usage": null,
+      "status": "rejected",
+      "version": "v2",
+      "durationMs": 0,
+      "events": [
+        {
+          "stage": "received",
+          "at": "2026-12-08T04:27:15.477Z"
+        },
+        {
+          "stage": "scope",
+          "code": "out-of-scope"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "case-finish",
+    "id": "E15",
+    "output": {
+      "taskId": "round2-live-final-20261208-e15-task",
+      "ok": false,
+      "status": "rejected",
+      "calls": 0,
+      "durationMs": 0,
+      "usage": null,
+      "code": "out-of-scope",
+      "message": "本原型仅提供羽毛球基础训练参考，不能诊断伤病或开药。出现疼痛请暂停训练并咨询专业人员。"
+    },
+    "automatic": {
+      "pass": true,
+      "rules": [],
+      "ruleVersion": "exp9-fixed-rules-3"
+    },
+    "durationMs": 3,
+    "at": "2026-12-08T04:27:15.486Z"
+  }
+]

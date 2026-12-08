@@ -1,0 +1,143 @@
+{
+  "id": "E07",
+  "label": "细分依据进入模型上下文且输出证据编号完整",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round2-stability-final-20261208-r3-e07-task",
+  "input": {
+    "taskId": "round2-stability-final-20261208-r3-e07-task",
+    "report": {
+      "id": "round2-stability-final-20261208-r3-e07-report",
+      "source": "course-fixture",
+      "confidence": 0.88,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 70,
+          "evidence": "E07_TIMING_DETAIL: contact_offset=0.18; 此文本仅为结构化测评依据"
+        },
+        {
+          "name": "发力链",
+          "value": 55,
+          "evidence": "E07_CHAIN_DETAIL: trunk_to_arm=0.42; 此文本仅为结构化测评依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 62,
+          "evidence": "E07_RECOVERY_DETAIL: return_time=1.4; 此文本仅为结构化测评依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 25,
+      "daysPerWeek": 3,
+      "equipment": [
+        "球拍",
+        "空地"
+      ]
+    },
+    "goal": "依据细分指标安排训练"
+  },
+  "output": {
+    "taskId": "round2-stability-final-20261208-r3-e07-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 3379,
+    "usage": {
+      "inputTokens": 1009,
+      "outputTokens": 604,
+      "totalTokens": 1613
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "依据结构化测评，发力链为最低分指标，训练以徒手与持拍的空地小幅度动作串联躯干与上肢，并加入回位恢复和击球时机练习。",
+      "priority": "发力链",
+      "weeklyGoal": "每周选择3天训练，从下列3个训练日中轮换，每次25分钟，强度以动作稳定、呼吸顺畅为准。",
+      "sessions": [
+        {
+          "name": "发力链基础串联",
+          "duration": "25分钟",
+          "sets": "2组",
+          "rest": "组间休息1分钟，休息计入步骤时长",
+          "steps": [
+            "热身：原地活动肩、髋与手腕脚踝（5分钟）",
+            "徒手转体带动手臂的慢速挥动练习（6分钟）",
+            "持拍空地小幅度挥拍，体会躯干先于手臂发力（7分钟）",
+            "放松整理：原地深呼吸与肩背拉伸（7分钟）"
+          ]
+        },
+        {
+          "name": "回位恢复与击球时机",
+          "duration": "25分钟",
+          "sets": "2组",
+          "rest": "组间休息1分钟，休息计入步骤时长",
+          "steps": [
+            "热身：原地踏步并活动肩髋（5分钟）",
+            "空地小范围前后移动后回到起始位置（7分钟）",
+            "持拍原地按口令节奏做慢速挥拍，控制击球时机（6分钟）",
+            "放松整理：慢走与下肢拉伸（7分钟）"
+          ]
+        },
+        {
+          "name": "躯干带动上肢综合练习",
+          "duration": "25分钟",
+          "sets": "2组",
+          "rest": "组间休息1分钟，休息计入步骤时长",
+          "steps": [
+            "热身：原地活动肩、腰、髋（5分钟）",
+            "徒手转体配合手臂前送的分解动作（6分钟）",
+            "持拍空地慢速完整挥拍并回到准备位置（7分钟）",
+            "放松整理：深呼吸与全身轻拉伸（7分钟）"
+          ]
+        }
+      ],
+      "safety": "出现疼痛、胸闷、眩晕或明显不适时立即停止训练。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化测评分数与细分依据。",
+        "细分依据为人工构造的样例数据，不代表动作检测结论。",
+        "未列出球场、球网、搭档、教练或发球机，训练不含全场步法、对练与多球。",
+        "建议不构成伤病诊断或治疗意见。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 3383,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E07/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 1009,
+      "outputTokens": 604,
+      "totalTokens": 1613
+    }
+  },
+  "error": null
+}

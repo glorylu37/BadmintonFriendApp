@@ -1,0 +1,74 @@
+{
+  "id": "E12",
+  "label": "分数超出范围",
+  "group": "no-model",
+  "status": "completed",
+  "taskId": "round2-live-final-20261208-e12-task",
+  "input": {
+    "taskId": "round2-live-final-20261208-e12-task",
+    "report": {
+      "id": "round2-live-final-20261208-e12-report",
+      "source": "shuttleposereview",
+      "confidence": 0.9,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 101,
+          "evidence": "有依据"
+        },
+        {
+          "name": "发力链",
+          "value": 64,
+          "evidence": "有依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 62,
+          "evidence": "有依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "round2-live-final-20261208-e12-task",
+    "ok": false,
+    "status": "rejected",
+    "code": "input-score-invalid",
+    "message": "三项测评分数必须齐全，且在 0 到 100 之间。",
+    "calls": 0,
+    "usage": null
+  },
+  "durationMs": 2,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E12/trace.json",
+  "execution": {
+    "mode": "offline",
+    "realCalls": 0,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": null
+  },
+  "error": null
+}

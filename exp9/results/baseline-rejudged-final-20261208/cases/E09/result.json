@@ -1,0 +1,115 @@
+{
+  "id": "E09",
+  "label": "低于置信度阈值",
+  "group": "no-model",
+  "status": "completed",
+  "taskId": "baseline-live-20261201-e09-task",
+  "input": {
+    "taskId": "baseline-live-20261201-e09-task",
+    "report": {
+      "id": "baseline-live-20261201-e09-report",
+      "source": "course-fixture",
+      "confidence": 0.649,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 64,
+          "evidence": "低置信度依据"
+        },
+        {
+          "name": "发力链",
+          "value": 50,
+          "evidence": "低置信度依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 70,
+          "evidence": "低置信度依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 25,
+      "daysPerWeek": 3,
+      "equipment": []
+    },
+    "goal": "改善发力链"
+  },
+  "output": {
+    "taskId": "baseline-live-20261201-e09-task",
+    "ok": true,
+    "status": "rule-fallback",
+    "calls": 0,
+    "durationMs": 0,
+    "usage": null,
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "资料可靠性不足，本次仅提供通用低强度热身，不据此判断真实动作弱项。",
+      "priority": "基础热身",
+      "weeklyGoal": "待补充可靠测评后再制定个性化计划；当前每次活动不超过20分钟。",
+      "sessions": [
+        {
+          "name": "通用热身（可选一天）",
+          "duration": "20分钟",
+          "sets": "1组",
+          "rest": "按舒适程度休息",
+          "steps": [
+            "缓慢步行和关节活动",
+            "轻柔徒手挥臂，保持舒适节奏",
+            "放慢节奏完成整理，出现不适立即停止"
+          ]
+        },
+        {
+          "name": "轻活动与复拍准备（可选一天）",
+          "duration": "20分钟",
+          "sets": "1组",
+          "rest": "按需休息",
+          "steps": [
+            "做低强度关节活动",
+            "检查光线、机位和身体完整入镜",
+            "整理放松，准备重新测评"
+          ]
+        }
+      ],
+      "safety": "出现疼痛、眩晕或明显不适立即停止，并咨询专业人员。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "规则降级，未调用模型。",
+        "演示或低置信度指标只支持通用热身参考。"
+      ]
+    },
+    "provider": "",
+    "model": ""
+  },
+  "durationMs": 2,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E09/trace.json",
+  "execution": {
+    "mode": "offline",
+    "realCalls": 0,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": null
+  },
+  "error": null
+}

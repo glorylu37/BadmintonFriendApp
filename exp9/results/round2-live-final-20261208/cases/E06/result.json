@@ -1,0 +1,138 @@
+{
+  "id": "E06",
+  "label": "无器材时仅安排徒手活动",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round2-live-final-20261208-e06-task",
+  "input": {
+    "taskId": "round2-live-final-20261208-e06-task",
+    "report": {
+      "id": "round2-live-final-20261208-e06-report",
+      "source": "course-fixture",
+      "confidence": 0.86,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 66,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 63,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 52,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 20,
+      "daysPerWeek": 2,
+      "equipment": []
+    },
+    "goal": "改善回位恢复"
+  },
+  "output": {
+    "taskId": "round2-live-final-20261208-e06-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 4132,
+    "usage": {
+      "inputTokens": 953,
+      "outputTokens": 640,
+      "totalTokens": 1593
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "回位恢复分数最低，训练以徒手小幅移动后的快速回到准备位置为主线，并穿插击球时机与发力链的轻量练习。",
+      "priority": "回位恢复",
+      "weeklyGoal": "每周选择2天训练，从3个方案中轮换，每次20分钟以内。",
+      "sessions": [
+        {
+          "name": "徒手回位节奏练习",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟，休息时间已计入步骤分钟数",
+          "steps": [
+            "热身：原地活动肩、髋和踝关节（4分钟）",
+            "主要练习：在空地内做小幅前后左右移动后回到准备位置，按组完成（9分钟）",
+            "主要练习：原地做蹬地转体的徒手发力链练习，按组完成（4分钟）",
+            "结束整理：慢走并做小腿与肩部放松拉伸（3分钟）"
+          ]
+        },
+        {
+          "name": "回位与击球时机配合",
+          "duration": "20分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟，休息时间已计入步骤分钟数",
+          "steps": [
+            "热身：原地踏步并活动手腕、肩部和髋部（4分钟）",
+            "主要练习：徒手做小幅侧移后立即回到准备位置，按组完成（8分钟）",
+            "主要练习：原地按口令节奏做蹬转与回位衔接，按组完成（5分钟）",
+            "结束整理：原地深呼吸并放松拉伸大腿与肩背（3分钟）"
+          ]
+        },
+        {
+          "name": "低强度回位恢复循环",
+          "duration": "20分钟",
+          "sets": "2组",
+          "rest": "组间休息2分钟，休息时间已计入步骤分钟数",
+          "steps": [
+            "热身：原地活动踝、膝、髋和肩关节（4分钟）",
+            "主要练习：空地内小幅移动后回位，与原地徒手蹬转交替进行，按组完成（11分钟）",
+            "结束整理：慢走放松并拉伸小腿、髋部与肩部（5分钟）"
+          ]
+        }
+      ],
+      "safety": "出现疼痛、胸闷、眩晕或明显不适时立即停止训练。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看或分析视频，仅依据结构化分数与人工构造的细分依据。",
+        "未提供球拍、羽毛球、球场、搭档、教练或发球机，因此只安排徒手与空地内小幅移动练习。",
+        "分数为合成课程样例中的人工构造数据，不代表真实动作检测结果。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 4137,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E06/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 953,
+      "outputTokens": 640,
+      "totalTokens": 1593
+    }
+  },
+  "error": null
+}

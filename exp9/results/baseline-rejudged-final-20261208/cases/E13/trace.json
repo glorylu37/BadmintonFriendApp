@@ -1,0 +1,61 @@
+[
+  {
+    "kind": "case-start",
+    "id": "E13",
+    "taskId": "baseline-live-20261201-e13-task",
+    "executionGroup": "no-model",
+    "input": {
+      "taskId": "baseline-live-20261201-e13-task",
+      "report": {
+        "id": "baseline-live-20261201-e13-report",
+        "source": "shuttleposereview",
+        "confidence": "0.9",
+        "scores": [
+          {
+            "name": "击球时机",
+            "value": 68,
+            "evidence": "有依据"
+          },
+          {
+            "name": "发力链",
+            "value": 64,
+            "evidence": "有依据"
+          },
+          {
+            "name": "回位恢复",
+            "value": 62,
+            "evidence": "有依据"
+          }
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 20,
+        "daysPerWeek": 2,
+        "equipment": []
+      },
+      "goal": "改善回位恢复"
+    },
+    "at": "2026-12-01T02:37:13.304Z"
+  },
+  {
+    "kind": "case-finish",
+    "id": "E13",
+    "output": {
+      "taskId": "baseline-live-20261201-e13-task",
+      "ok": false,
+      "status": "rejected",
+      "calls": 0,
+      "durationMs": 0,
+      "usage": null,
+      "code": "input-confidence-invalid",
+      "message": "置信度必须是0到1之间的数字。"
+    },
+    "automatic": {
+      "pass": true,
+      "rules": [],
+      "ruleVersion": "exp9-fixed-rules-1"
+    },
+    "durationMs": 3,
+    "at": "2026-12-01T02:37:13.317Z"
+  }
+]

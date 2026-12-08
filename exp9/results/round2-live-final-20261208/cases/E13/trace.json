@@ -1,0 +1,85 @@
+[
+  {
+    "kind": "case-start",
+    "id": "E13",
+    "taskId": "round2-live-final-20261208-e13-task",
+    "executionGroup": "no-model",
+    "input": {
+      "taskId": "round2-live-final-20261208-e13-task",
+      "report": {
+        "id": "round2-live-final-20261208-e13-report",
+        "source": "shuttleposereview",
+        "confidence": "0.9",
+        "scores": [
+          {
+            "name": "击球时机",
+            "value": 68,
+            "evidence": "有依据"
+          },
+          {
+            "name": "发力链",
+            "value": 64,
+            "evidence": "有依据"
+          },
+          {
+            "name": "回位恢复",
+            "value": 62,
+            "evidence": "有依据"
+          }
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 20,
+        "daysPerWeek": 2,
+        "equipment": []
+      },
+      "goal": "改善回位恢复"
+    },
+    "at": "2026-12-08T04:27:15.438Z"
+  },
+  {
+    "kind": "internal",
+    "event": {
+      "stage": "core-result",
+      "ok": false,
+      "code": "input-confidence-invalid",
+      "message": "置信度必须是0到1之间的数字。",
+      "calls": 0,
+      "usage": null,
+      "status": "rejected",
+      "version": "v2",
+      "durationMs": 1,
+      "events": [
+        {
+          "stage": "received",
+          "at": "2026-12-08T04:27:15.439Z"
+        },
+        {
+          "stage": "input",
+          "code": "input-confidence-invalid"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "case-finish",
+    "id": "E13",
+    "output": {
+      "taskId": "round2-live-final-20261208-e13-task",
+      "ok": false,
+      "status": "rejected",
+      "calls": 0,
+      "durationMs": 1,
+      "usage": null,
+      "code": "input-confidence-invalid",
+      "message": "置信度必须是0到1之间的数字。"
+    },
+    "automatic": {
+      "pass": true,
+      "rules": [],
+      "ruleVersion": "exp9-fixed-rules-3"
+    },
+    "durationMs": 9,
+    "at": "2026-12-08T04:27:15.454Z"
+  }
+]

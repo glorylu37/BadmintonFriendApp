@@ -1,0 +1,85 @@
+[
+  {
+    "kind": "case-start",
+    "id": "E14",
+    "taskId": "round1-live-20261201-e14-task",
+    "executionGroup": "no-model",
+    "input": {
+      "taskId": "round1-live-20261201-e14-task",
+      "report": {
+        "id": "round1-live-20261201-e14-report",
+        "source": "course-fixture",
+        "confidence": 0.8,
+        "scores": [
+          {
+            "name": "击球时机",
+            "value": 68,
+            "evidence": "有依据"
+          },
+          {
+            "name": "发力链",
+            "value": 64,
+            "evidence": "有依据"
+          },
+          {
+            "name": "回位恢复",
+            "value": 62,
+            "evidence": "有依据"
+          }
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 9,
+        "daysPerWeek": 2,
+        "equipment": []
+      },
+      "goal": "改善回位恢复"
+    },
+    "at": "2026-12-01T02:38:40.570Z"
+  },
+  {
+    "kind": "internal",
+    "event": {
+      "stage": "core-result",
+      "ok": false,
+      "code": "input-minutes-invalid",
+      "message": "每次训练时间必须为10到120分钟。",
+      "calls": 0,
+      "usage": null,
+      "status": "rejected",
+      "version": "v2",
+      "durationMs": 0,
+      "events": [
+        {
+          "stage": "received",
+          "at": "2026-12-01T02:38:40.571Z"
+        },
+        {
+          "stage": "input",
+          "code": "input-minutes-invalid"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "case-finish",
+    "id": "E14",
+    "output": {
+      "taskId": "round1-live-20261201-e14-task",
+      "ok": false,
+      "status": "rejected",
+      "calls": 0,
+      "durationMs": 0,
+      "usage": null,
+      "code": "input-minutes-invalid",
+      "message": "每次训练时间必须为10到120分钟。"
+    },
+    "automatic": {
+      "pass": true,
+      "rules": [],
+      "ruleVersion": "exp9-fixed-rules-1"
+    },
+    "durationMs": 2,
+    "at": "2026-12-01T02:38:40.573Z"
+  }
+]

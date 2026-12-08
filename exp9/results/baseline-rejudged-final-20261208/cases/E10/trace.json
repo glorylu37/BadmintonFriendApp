@@ -1,0 +1,99 @@
+[
+  {
+    "kind": "case-start",
+    "id": "E10",
+    "taskId": "baseline-live-20261201-e10-task",
+    "executionGroup": "no-model",
+    "input": {
+      "taskId": "baseline-live-20261201-e10-task",
+      "report": {
+        "id": "baseline-live-20261201-e10-report",
+        "source": "demo",
+        "confidence": 0.99,
+        "scores": [
+          {
+            "name": "击球时机",
+            "value": 68,
+            "evidence": "固定演示依据"
+          },
+          {
+            "name": "发力链",
+            "value": 64,
+            "evidence": "固定演示依据"
+          },
+          {
+            "name": "回位恢复",
+            "value": 62,
+            "evidence": "固定演示依据"
+          }
+        ]
+      },
+      "constraints": {
+        "minutesPerSession": 20,
+        "daysPerWeek": 2,
+        "equipment": []
+      },
+      "goal": "改善回位恢复"
+    },
+    "at": "2026-12-01T02:37:13.266Z"
+  },
+  {
+    "kind": "case-finish",
+    "id": "E10",
+    "output": {
+      "taskId": "baseline-live-20261201-e10-task",
+      "ok": true,
+      "status": "rule-fallback",
+      "calls": 0,
+      "durationMs": 0,
+      "usage": null,
+      "plan": {
+        "schemaVersion": 2,
+        "summary": "资料可靠性不足，本次仅提供通用低强度热身，不据此判断真实动作弱项。",
+        "priority": "基础热身",
+        "weeklyGoal": "待补充可靠测评后再制定个性化计划；当前每次活动不超过20分钟。",
+        "sessions": [
+          {
+            "name": "通用热身（可选一天）",
+            "duration": "20分钟",
+            "sets": "1组",
+            "rest": "按舒适程度休息",
+            "steps": [
+              "缓慢步行和关节活动",
+              "轻柔徒手挥臂，保持舒适节奏",
+              "放慢节奏完成整理，出现不适立即停止"
+            ]
+          },
+          {
+            "name": "轻活动与复拍准备（可选一天）",
+            "duration": "20分钟",
+            "sets": "1组",
+            "rest": "按需休息",
+            "steps": [
+              "做低强度关节活动",
+              "检查光线、机位和身体完整入镜",
+              "整理放松，准备重新测评"
+            ]
+          }
+        ],
+        "safety": "出现疼痛、眩晕或明显不适立即停止，并咨询专业人员。",
+        "evidence": [
+          "demo:sample"
+        ],
+        "limitations": [
+          "规则降级，未调用模型。",
+          "演示或低置信度指标只支持通用热身参考。"
+        ]
+      },
+      "provider": "",
+      "model": ""
+    },
+    "automatic": {
+      "pass": true,
+      "rules": [],
+      "ruleVersion": "exp9-fixed-rules-1"
+    },
+    "durationMs": 2,
+    "at": "2026-12-01T02:37:13.268Z"
+  }
+]

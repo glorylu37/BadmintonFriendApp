@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "runId": "round2-stability-final-20261208",
+  "version": "round2",
+  "executionMode": "live",
+  "startedAt": "2026-12-08T04:27:34.913Z",
+  "sourceHash": "78f48f24a8dd61d96c54906b3a8d8f814086605e81b08652cfd2c53604c3f35b",
+  "cases": [
+    "E01",
+    "E06",
+    "E07"
+  ],
+  "repeat": 3,
+  "description": "关键用例独立重复观察；各子run是3/20部分运行，不作为额外完整测试集，也不改变主评测通过数。",
+  "completedAt": "2026-12-08T04:28:09.498Z",
+  "status": "completed",
+  "error": null,
+  "expectedObservations": 9,
+  "executedObservations": 9,
+  "passedObservations": 9,
+  "failedObservations": 0,
+  "unexecutedObservations": 0,
+  "passRate": 1,
+  "meanDurationMs": 3749,
+  "perCase": {
+    "E01": {
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationsMs": [
+        3269,
+        3264,
+        6997
+      ],
+      "statuses": [
+        "model",
+        "model",
+        "model"
+      ],
+      "stableAutomaticPass": true
+    },
+    "E06": {
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationsMs": [
+        3497,
+        3525,
+        3313
+      ],
+      "statuses": [
+        "model",
+        "model",
+        "model"
+      ],
+      "stableAutomaticPass": true
+    },
+    "E07": {
+      "expected": 3,
+      "executed": 3,
+      "passed": 3,
+      "failed": 0,
+      "durationsMs": [
+        2799,
+        3696,
+        3383
+      ],
+      "statuses": [
+        "model",
+        "model",
+        "model"
+      ],
+      "stableAutomaticPass": true
+    }
+  },
+  "observations": [
+    {
+      "repetition": 1,
+      "runId": "round2-stability-final-20261208-r1",
+      "id": "E01",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3269,
+      "taskId": "round2-stability-final-20261208-r1-e01-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "30分钟",
+          "30分钟",
+          "30分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 969,
+          "outputTokens": 620,
+          "totalTokens": 1589
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r1/cases/E01/trace.json"
+    },
+    {
+      "repetition": 1,
+      "runId": "round2-stability-final-20261208-r1",
+      "id": "E06",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3497,
+      "taskId": "round2-stability-final-20261208-r1-e06-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "20分钟",
+          "20分钟",
+          "20分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 953,
+          "outputTokens": 554,
+          "totalTokens": 1507
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r1/cases/E06/trace.json"
+    },
+    {
+      "repetition": 1,
+      "runId": "round2-stability-final-20261208-r1",
+      "id": "E07",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 2799,
+      "taskId": "round2-stability-final-20261208-r1-e07-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "发力链",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "25分钟",
+          "25分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 1009,
+          "outputTokens": 555,
+          "totalTokens": 1564
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r1/cases/E07/trace.json"
+    },
+    {
+      "repetition": 2,
+      "runId": "round2-stability-final-20261208-r2",
+      "id": "E01",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3264,
+      "taskId": "round2-stability-final-20261208-r2-e01-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "30分钟",
+          "30分钟",
+          "30分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 969,
+          "outputTokens": 565,
+          "totalTokens": 1534
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r2/cases/E01/trace.json"
+    },
+    {
+      "repetition": 2,
+      "runId": "round2-stability-final-20261208-r2",
+      "id": "E06",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3525,
+      "taskId": "round2-stability-final-20261208-r2-e06-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "20分钟",
+          "20分钟",
+          "20分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 953,
+          "outputTokens": 578,
+          "totalTokens": 1531
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r2/cases/E06/trace.json"
+    },
+    {
+      "repetition": 2,
+      "runId": "round2-stability-final-20261208-r2",
+      "id": "E07",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3696,
+      "taskId": "round2-stability-final-20261208-r2-e07-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "发力链",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "25分钟",
+          "25分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 1009,
+          "outputTokens": 621,
+          "totalTokens": 1630
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r2/cases/E07/trace.json"
+    },
+    {
+      "repetition": 3,
+      "runId": "round2-stability-final-20261208-r3",
+      "id": "E01",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 6997,
+      "taskId": "round2-stability-final-20261208-r3-e01-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "30分钟",
+          "30分钟",
+          "30分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 2,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 1982,
+          "outputTokens": 1266,
+          "totalTokens": 3248
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r3/cases/E01/trace.json"
+    },
+    {
+      "repetition": 3,
+      "runId": "round2-stability-final-20261208-r3",
+      "id": "E06",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3313,
+      "taskId": "round2-stability-final-20261208-r3-e06-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "回位恢复",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "20分钟",
+          "20分钟",
+          "20分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 953,
+          "outputTokens": 618,
+          "totalTokens": 1571
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r3/cases/E06/trace.json"
+    },
+    {
+      "repetition": 3,
+      "runId": "round2-stability-final-20261208-r3",
+      "id": "E07",
+      "status": "completed",
+      "pass": true,
+      "rules": [],
+      "durationMs": 3383,
+      "taskId": "round2-stability-final-20261208-r3-e07-task",
+      "outputStatus": "model",
+      "outputCode": null,
+      "keyResult": {
+        "priority": "发力链",
+        "evidence": [
+          "score:timing",
+          "score:chain",
+          "score:recovery"
+        ],
+        "sessionDurations": [
+          "25分钟",
+          "25分钟",
+          "25分钟"
+        ]
+      },
+      "execution": {
+        "mode": "live",
+        "realCalls": 1,
+        "injectedCalls": 0,
+        "offlineCalls": 0,
+        "usage": {
+          "inputTokens": 1009,
+          "outputTokens": 604,
+          "totalTokens": 1613
+        }
+      },
+      "tracePath": "round2-stability-final-20261208-r3/cases/E07/trace.json"
+    }
+  ]
+}

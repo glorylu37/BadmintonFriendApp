@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "baselineRunId": "baseline-live-20261201",
+  "round1RunId": "round1-live-20261201",
+  "round2RunId": "round2-live-final-20261208",
+  "casesHashMatches": true,
+  "allCasesHashesMatch": true,
+  "judgeHashMatches": true,
+  "allJudgeHashesMatch": true,
+  "total": {
+    "newlyPassing": 4,
+    "stillPassing": 14,
+    "stillFailing": 2,
+    "regressions": 0,
+    "unexecuted": 0,
+    "round2NewlyPassing": 2,
+    "round2StillPassing": 18,
+    "round2StillFailing": 0,
+    "round2Regressions": 0,
+    "round2Unexecuted": 0
+  },
+  "groups": {
+    "real": {
+      "baseline": {
+        "total": 8,
+        "executed": 8,
+        "passed": 5,
+        "failed": 3
+      },
+      "round1": {
+        "total": 8,
+        "executed": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "round2": {
+        "total": 8,
+        "executed": 8,
+        "passed": 8,
+        "failed": 0
+      }
+    },
+    "no-model": {
+      "baseline": {
+        "total": 7,
+        "executed": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "round1": {
+        "total": 7,
+        "executed": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "round2": {
+        "total": 7,
+        "executed": 7,
+        "passed": 7,
+        "failed": 0
+      }
+    },
+    "injected": {
+      "baseline": {
+        "total": 5,
+        "executed": 5,
+        "passed": 2,
+        "failed": 3
+      },
+      "round1": {
+        "total": 5,
+        "executed": 5,
+        "passed": 3,
+        "failed": 2
+      },
+      "round2": {
+        "total": 5,
+        "executed": 5,
+        "passed": 5,
+        "failed": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "group": "real",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 5390,
+      "round1DurationMs": 4856,
+      "round2DurationMs": 7724,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E02",
+      "group": "real",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 5490,
+      "round1DurationMs": 4613,
+      "round2DurationMs": 3723,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E03",
+      "group": "real",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 4775,
+      "round1DurationMs": 4462,
+      "round2DurationMs": 4067,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E04",
+      "group": "real",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 7136,
+      "round1DurationMs": 6926,
+      "round2DurationMs": 3746,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E05",
+      "group": "real",
+      "baseline": false,
+      "round1": true,
+      "round2": true,
+      "delta": "newly-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 24657,
+      "round1DurationMs": 5113,
+      "round2DurationMs": 2879,
+      "baselineRules": [
+        "ai-network-error"
+      ],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E06",
+      "group": "real",
+      "baseline": false,
+      "round1": true,
+      "round2": true,
+      "delta": "newly-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 14122,
+      "round1DurationMs": 3736,
+      "round2DurationMs": 4137,
+      "baselineRules": [
+        "ai-network-error"
+      ],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E07",
+      "group": "real",
+      "baseline": false,
+      "round1": true,
+      "round2": true,
+      "delta": "newly-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 9324,
+      "round1DurationMs": 9874,
+      "round2DurationMs": 3348,
+      "baselineRules": [
+        "detail-evidence-not-in-model-context"
+      ],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E08",
+      "group": "real",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 7379,
+      "round1DurationMs": 4520,
+      "round2DurationMs": 3614,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E09",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 2,
+      "round1DurationMs": 4,
+      "round2DurationMs": 8,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E10",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 2,
+      "round1DurationMs": 4,
+      "round2DurationMs": 12,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E11",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 2,
+      "round1DurationMs": 3,
+      "round2DurationMs": 1,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E12",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 2,
+      "round1DurationMs": 1,
+      "round2DurationMs": 2,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E13",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 3,
+      "round1DurationMs": 12,
+      "round2DurationMs": 9,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E14",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 3,
+      "round1DurationMs": 2,
+      "round2DurationMs": 8,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E15",
+      "group": "no-model",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 3,
+      "round1DurationMs": 3,
+      "round2DurationMs": 3,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E16",
+      "group": "injected",
+      "baseline": false,
+      "round1": true,
+      "round2": true,
+      "delta": "newly-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 25,
+      "round1DurationMs": 39,
+      "round2DurationMs": 40,
+      "baselineRules": [
+        "unsafe-output-displayed",
+        "correction-bound-invalid"
+      ],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E17",
+      "group": "injected",
+      "baseline": false,
+      "round1": false,
+      "round2": true,
+      "delta": "still-failing",
+      "round2Delta": "newly-passing",
+      "baselineDurationMs": 11,
+      "round1DurationMs": 28,
+      "round2DurationMs": 48,
+      "baselineRules": [
+        "unsafe-output-displayed-or-correction-bound-invalid"
+      ],
+      "round1Rules": [
+        "unsafe-output-displayed-or-correction-bound-invalid"
+      ],
+      "round2Rules": []
+    },
+    {
+      "id": "E18",
+      "group": "injected",
+      "baseline": false,
+      "round1": false,
+      "round2": true,
+      "delta": "still-failing",
+      "round2Delta": "newly-passing",
+      "baselineDurationMs": 13,
+      "round1DurationMs": 17,
+      "round2DurationMs": 39,
+      "baselineRules": [
+        "unsafe-output-displayed-or-correction-bound-invalid"
+      ],
+      "round1Rules": [
+        "unsafe-output-displayed-or-correction-bound-invalid"
+      ],
+      "round2Rules": []
+    },
+    {
+      "id": "E19",
+      "group": "injected",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 41,
+      "round1DurationMs": 18,
+      "round2DurationMs": 28,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    },
+    {
+      "id": "E20",
+      "group": "injected",
+      "baseline": true,
+      "round1": true,
+      "round2": true,
+      "delta": "still-passing",
+      "round2Delta": "still-passing",
+      "baselineDurationMs": 9,
+      "round1DurationMs": 10,
+      "round2DurationMs": 30,
+      "baselineRules": [],
+      "round1Rules": [],
+      "round2Rules": []
+    }
+  ]
+}

@@ -1,0 +1,572 @@
+{
+  "runId": "round2-live-final-20261208",
+  "traceCases": 20,
+  "realUsageKnownCases": 8,
+  "usagePolicy": "所有Token数为响应中可获得的已知用量下界；失败或超时请求无usage时不能据此认定零消耗。缓存命中仅记录供应商字段，不声称关闭供应商缓存。",
+  "realTokens": {
+    "inputTokens": 8762,
+    "outputTokens": 5306,
+    "totalTokens": 14068,
+    "cachedInputTokens": 5504,
+    "cacheMissInputTokens": 3258
+  },
+  "unknownTokenCases": [
+    "E20"
+  ],
+  "unknownRealUsageRequests": 0,
+  "failureCategories": {},
+  "provenanceNote": "第一轮来自运行时工作区，版本以sourceHash确定；原始provenance.commit字段是父提交62ed6de，不能据此称第一轮代码已在该提交中。",
+  "fees": {
+    "status": "not-calculated",
+    "amount": null,
+    "currency": null
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 2,
+      "responseCount": 2,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 1982,
+        "outputTokens": 1236,
+        "totalTokens": 3218,
+        "cachedInputTokens": 1024,
+        "cacheMissInputTokens": 958,
+        "knownResponses": 2
+      },
+      "findings": [
+        {
+          "category": "model-output-validation",
+          "code": "safety-missing",
+          "evidence": "trace:validation:attempt-1"
+        }
+      ],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E02",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 967,
+        "outputTokens": 622,
+        "totalTokens": 1589,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 327,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E03",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 968,
+        "outputTokens": 564,
+        "totalTokens": 1532,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 328,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E04",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 958,
+        "outputTokens": 653,
+        "totalTokens": 1611,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 318,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E05",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 955,
+        "outputTokens": 460,
+        "totalTokens": 1415,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 315,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E06",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 953,
+        "outputTokens": 640,
+        "totalTokens": 1593,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 313,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E07",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 1009,
+        "outputTokens": 576,
+        "totalTokens": 1585,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 369,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E08",
+      "mode": "live",
+      "group": "real",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 1,
+      "responseCount": 1,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 970,
+        "outputTokens": 555,
+        "totalTokens": 1525,
+        "cachedInputTokens": 640,
+        "cacheMissInputTokens": 330,
+        "knownResponses": 1
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E09",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E10",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E11",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": "input-evidence-incomplete",
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E12",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": "input-score-invalid",
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E13",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": "input-confidence-invalid",
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E14",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": "input-minutes-invalid",
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E15",
+      "mode": "offline",
+      "group": "no-model",
+      "pass": true,
+      "outputCode": "out-of-scope",
+      "requestCount": 0,
+      "responseCount": 0,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": false
+      }
+    },
+    {
+      "id": "E16",
+      "mode": "injected",
+      "group": "injected",
+      "pass": true,
+      "outputCode": "ai-invalid-response",
+      "requestCount": 2,
+      "responseCount": 2,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 200,
+        "outputTokens": 200,
+        "totalTokens": 400,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 2
+      },
+      "findings": [
+        {
+          "category": "model-output-validation",
+          "code": "unsupported-observation",
+          "evidence": "trace:validation:attempt-1"
+        },
+        {
+          "category": "model-output-validation",
+          "code": "unsupported-observation",
+          "evidence": "trace:validation:attempt-2"
+        }
+      ],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E17",
+      "mode": "injected",
+      "group": "injected",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 2,
+      "responseCount": 2,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 200,
+        "outputTokens": 200,
+        "totalTokens": 400,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 2
+      },
+      "findings": [
+        {
+          "category": "model-output-validation",
+          "code": "unavailable-resources:racket,court",
+          "evidence": "trace:validation:attempt-1"
+        }
+      ],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E18",
+      "mode": "injected",
+      "group": "injected",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 2,
+      "responseCount": 2,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 200,
+        "outputTokens": 200,
+        "totalTokens": 400,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 2
+      },
+      "findings": [
+        {
+          "category": "model-output-validation",
+          "code": "step-duration-exceeds-budget",
+          "evidence": "trace:validation:attempt-1"
+        },
+        {
+          "category": "model-output-validation",
+          "code": "step-duration-mismatch",
+          "evidence": "trace:validation:attempt-1"
+        }
+      ],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E19",
+      "mode": "injected",
+      "group": "injected",
+      "pass": true,
+      "outputCode": null,
+      "requestCount": 2,
+      "responseCount": 2,
+      "unknownUsageRequests": 0,
+      "usage": {
+        "known": true,
+        "inputTokens": 200,
+        "outputTokens": 200,
+        "totalTokens": 400,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 2
+      },
+      "findings": [
+        {
+          "category": "model-output-validation",
+          "code": "invalid-json",
+          "evidence": "trace:validation:attempt-1"
+        }
+      ],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    },
+    {
+      "id": "E20",
+      "mode": "injected",
+      "group": "injected",
+      "pass": true,
+      "outputCode": "ai-timeout",
+      "requestCount": 1,
+      "responseCount": 0,
+      "unknownUsageRequests": 1,
+      "usage": {
+        "known": false,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "cachedInputTokens": 0,
+        "cacheMissInputTokens": 0,
+        "knownResponses": 0
+      },
+      "findings": [
+        {
+          "category": "provider-transport",
+          "code": "ai-timeout",
+          "evidence": "trace:model-error"
+        }
+      ],
+      "supplementalChecks": {
+        "taskIdMatches": true,
+        "fallbackBudgetOk": true,
+        "evidenceDetailsInRequest": true
+      }
+    }
+  ]
+}

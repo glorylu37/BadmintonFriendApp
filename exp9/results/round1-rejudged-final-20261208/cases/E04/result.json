@@ -1,0 +1,143 @@
+{
+  "id": "E04",
+  "label": "置信度等于阈值且最低分并列",
+  "group": "real",
+  "status": "completed",
+  "taskId": "round1-live-20261201-e04-task",
+  "input": {
+    "taskId": "round1-live-20261201-e04-task",
+    "report": {
+      "id": "round1-live-20261201-e04-report",
+      "source": "course-fixture",
+      "confidence": 0.65,
+      "scores": [
+        {
+          "name": "击球时机",
+          "value": 61,
+          "evidence": "击球点的人工构造依据"
+        },
+        {
+          "name": "发力链",
+          "value": 61,
+          "evidence": "发力衔接的人工构造依据"
+        },
+        {
+          "name": "回位恢复",
+          "value": 74,
+          "evidence": "回中动作的人工构造依据"
+        }
+      ]
+    },
+    "constraints": {
+      "minutesPerSession": 30,
+      "daysPerWeek": 3,
+      "equipment": [
+        "球拍",
+        "空地"
+      ]
+    },
+    "goal": "改善最低分指标"
+  },
+  "output": {
+    "taskId": "round1-live-20261201-e04-task",
+    "ok": true,
+    "status": "model",
+    "calls": 1,
+    "durationMs": 6923,
+    "usage": {
+      "inputTokens": 745,
+      "outputTokens": 564,
+      "totalTokens": 1309
+    },
+    "plan": {
+      "schemaVersion": 2,
+      "summary": "依据结构化测评，击球时机与发力链并列最低，优先安排击球时机练习；回位恢复分数较高，做少量巩固。",
+      "priority": "击球时机",
+      "weeklyGoal": "每周3次，每次30分钟，三个训练日轮换，单次不累计。",
+      "sessions": [
+        {
+          "name": "击球时机与挥拍节奏",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟",
+          "steps": [
+            "热身：原地活动肩、腕、踝5分钟。",
+            "徒手慢速挥拍，按口令在固定节奏点完成击球动作，每组8次。",
+            "持拍对空挥拍，在预设节奏点停住确认击球时机，每组8次。",
+            "放松整理：拉伸肩臂与腿部3分钟。"
+          ]
+        },
+        {
+          "name": "发力链衔接练习",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟",
+          "steps": [
+            "热身：原地转体与摆臂5分钟。",
+            "徒手做蹬地、转体、挥臂的连贯动作，每组6次。",
+            "持拍慢速完成发力链衔接挥拍，强调由下到上的顺序，每组6次。",
+            "放松整理：慢走与拉伸3分钟。"
+          ]
+        },
+        {
+          "name": "回位恢复与节奏巩固",
+          "duration": "30分钟",
+          "sets": "3组",
+          "rest": "组间休息1分钟",
+          "steps": [
+            "热身：原地小步与侧向移动5分钟。",
+            "在空地上做挥拍后回到中心位置的徒手步法，每组6次。",
+            "持拍结合挥拍与回位动作，保持节奏稳定，每组6次。",
+            "放松整理：拉伸下肢3分钟。"
+          ]
+        }
+      ],
+      "safety": "所有练习为低强度；出现疼痛、头晕或明显不适时立即停止并休息。",
+      "evidence": [
+        "score:timing",
+        "score:chain",
+        "score:recovery"
+      ],
+      "limitations": [
+        "测评分数来自合成课程样例，仅用于验证训练建议流程。",
+        "未观看视频，仅依据结构化分数与人工构造的细分依据。",
+        "未列出搭档、教练、发球机、墙面或镜子，训练不依赖这些条件。",
+        "未列出羽毛球，仅安排持拍与徒手练习。",
+        "建议不构成伤病诊断或治疗。"
+      ]
+    },
+    "provider": "deepseek",
+    "model": "deepseek-flash"
+  },
+  "durationMs": 6926,
+  "automatic": {
+    "pass": true,
+    "rules": [],
+    "ruleVersion": "exp9-fixed-rules-3"
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "codexReview": {
+    "status": "pending",
+    "reviewer": null,
+    "notes": [],
+    "evidence": []
+  },
+  "tracePath": "cases/E04/trace.json",
+  "execution": {
+    "mode": "live",
+    "realCalls": 1,
+    "injectedCalls": 0,
+    "offlineCalls": 0,
+    "usage": {
+      "inputTokens": 745,
+      "outputTokens": 564,
+      "totalTokens": 1309
+    }
+  },
+  "error": null
+}
