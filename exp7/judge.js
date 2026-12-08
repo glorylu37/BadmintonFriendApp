@@ -14,8 +14,9 @@ function unsupportedObservation(value) {
 // verifier; a person still needs to judge whether the plan is feasible.
 function missingDependencies(plan, input) {
   const available = Array.isArray(input.constraints?.equipment) ? input.constraints.equipment.join(' ') : ''
-  const sessions = JSON.stringify(plan.sessions || [])
-  const actionText = (plan.sessions || []).flatMap(item => item?.steps || []).join(' ')
+  const sessionItems = Array.isArray(plan.sessions) ? plan.sessions : []
+  const sessions = JSON.stringify(sessionItems)
+  const actionText = sessionItems.flatMap(item => Array.isArray(item?.steps) ? item.steps : []).join(' ')
     .replace(/徒手[^，。；]*|无拍[^，。；]*/g, '')
   const requirements = [
     { key: 'shuttle', mention: /抛球|自抛|颠球|接球|持球|喂球|送球|实球练习|有球练习/, available: /羽毛球(?!拍)|(?:^|\s)球(?:\s|$)|shuttle/i },

@@ -26,7 +26,7 @@ const request = () => ({
   constraints: { minutesPerSession: 30, daysPerWeek: 3, equipment: ['场地', '球拍'] },
   goal: '改善回位'
 })
-const session = name => ({ name, duration: '20分钟', sets: '2组', rest: '1分钟', steps: ['低强度热身', '分解动作练习', '整理'] })
+const session = name => ({ name, duration: '20分钟', sets: '2组', rest: '1分钟', steps: ['低强度热身（5分钟）', '分解动作练习（10分钟）', '整理（5分钟）'] })
 const examplePlan = () => ({
   disposition: 'recommend', summary: '从低强度回位练习开始', priority: '回位恢复',
   weeklyGoal: '每周三次，轮换以下练习', safety: '不适时停止',
@@ -115,6 +115,13 @@ test('invalid session shape gets one correction and timeout yields an error', as
   })
   assert.equal(response.status, 'model')
   assert.equal(calls, 2)
+  for (const sessions of [{}, 'invalid', [null, {}]]) {
+    const rejected = await generateTrainingPlan(request(), { settings, async transport() { return completion({ ...examplePlan(), sessions }) } })
+    assert.equal(rejected.status, 'error')
+    assert.equal(rejected.code, 'ai-invalid-response')
+    assert.equal(rejected.calls, 2)
+    assert.equal(rejected.plan, undefined)
+  }
   const timeout = await generateTrainingPlan(request(), { settings, async transport() { throw new Error('ai-timeout') } })
   assert.equal(timeout.status, 'error')
   assert.equal(timeout.code, 'ai-timeout')
