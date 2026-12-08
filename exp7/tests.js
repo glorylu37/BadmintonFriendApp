@@ -109,7 +109,7 @@ test('T21 unavailable partner, machine, wall and jump rope are rejected',()=>{
 })
 test('T22 listed resources allow corresponding exercise',()=>{
   const i=base();i.constraints.equipment.push('羽毛球','搭档','发球机')
-  const p=goodPlan(i);p.sessions[0].steps[1]='搭档或发球机送球后回位'
+  const p=goodPlan(i);p.sessions[0].steps[1]='搭档或发球机送球后回位（20分钟）'
   assert.equal(validatePlan(p,i).ok,true)
 })
 test('T23 correction of unavailable resources is retried then displayed only when valid',async()=>{
@@ -163,7 +163,7 @@ test('T28 unlisted shuttle is rejected for toss and hit exercises',()=>{
   const p=goodPlan()
   p.sessions[0].steps[1]='对空轻抛球后挥拍击球'
   assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:shuttle/)
-  p.sessions[0].steps[1]='持拍无球挥拍练习'
+  p.sessions[0].steps[1]='持拍无球挥拍练习（20分钟）'
   assert.equal(validatePlan(p,base()).ok,true)
   p.sessions[0].steps[1]='原地自抛轻击练习'
   assert.match(validatePlan(p,base()).errors.join(','),/unavailable-resources:shuttle/)
@@ -173,7 +173,7 @@ test('T28 unlisted shuttle is rejected for toss and hit exercises',()=>{
 
 test('T29 listed shuttle permits shuttle exercises',()=>{
   const i=base();i.constraints.equipment.push('羽毛球')
-  const p=goodPlan(i);p.sessions[0].steps[1]='对空轻抛球后挥拍击球'
+  const p=goodPlan(i);p.sessions[0].steps[1]='对空轻抛球后挥拍击球（20分钟）'
   assert.equal(validatePlan(p,i).ok,true)
 })
 
@@ -192,7 +192,7 @@ test('T30 shuttle dependency permits one correction and rejects persistent failu
 })
 
 test('T31 metric and no-ball exercises do not require a shuttle',()=>{
-  const p=goodPlan();p.sessions[0].name='击球时机练习';p.sessions[0].steps[1]='模拟击球时机，无球挥拍练习'
+  const p=goodPlan();p.sessions[0].name='击球时机练习';p.sessions[0].steps[1]='模拟击球时机，无球挥拍练习（20分钟）'
   assert.equal(validatePlan(p,base()).ok,true)
 })
 
@@ -204,17 +204,65 @@ test('T32 fallback uses equipment that is actually listed',()=>{
   assert.match(fallbackPlan(base()).sessions[0].steps[1],/无球挥拍/)
 })
 
-test('T33 v2 prompt explicitly limits shuttle and racket dependent exercises',()=>{
+test('T33 v2 prompt explicitly limits resources and complete step timing',()=>{
   const prompt=require('./config').prompts.v2
   assert.match(prompt,/未列出羽毛球时只安排无球练习/)
   assert.match(prompt,/未列出球拍时使用徒手练习/)
+  assert.match(prompt,/所有step分钟数之和必须等于duration/)
+  assert.match(prompt,/未列出球场时不得要求标准球场/)
+  assert.match(prompt,/每个step都必须标明唯一的分钟数/)
+  assert.match(prompt,/不得再写组间休息时长、每组秒数或其他时间/)
+  assert.match(prompt,/daysPerWeek表示用户每周实际选择训练的天数/)
+  assert.match(prompt,/推荐时将根级 safety 固定填写/)
 })
 
 test('T34 optional mirror requires an explicitly listed mirror',()=>{
   const input=base(),p=goodPlan(input)
-  p.sessions[0].steps[1]='对镜或空地对固定假想击球点做定时挥拍'
+  p.sessions[0].steps[1]='对镜或空地对固定假想击球点做定时挥拍（20分钟）'
   assert.deepEqual(validatePlan(p,input).errors,['unavailable-resources:mirror'])
   input.constraints.equipment.push('全身镜')
   assert.equal(validatePlan(p,input).ok,true)
+})
+
+test('T35 session time must match every explicit step and stay within the budget',()=>{
+  const p=goodPlan()
+  p.sessions[0].steps[1]='慢速回位练习20分钟'
+  assert.equal(validatePlan(p,base()).ok,true)
+  p.sessions[0].steps[1]='慢速回位练习'
+  assert.ok(validatePlan(p,base()).errors.includes('step-time-missing'))
+  p.sessions[0].steps[1]='慢速回位练习21分钟'
+  assert.ok(validatePlan(p,base()).errors.includes('step-duration-exceeds-budget'))
+  p.sessions[0].steps[1]='慢速回位练习19分钟'
+  assert.ok(validatePlan(p,base()).errors.includes('step-duration-mismatch'))
+})
+
+test('T36 undeclared racket and standard court requirements are rejected',()=>{
+  const input=base();input.constraints.equipment=[]
+  const p=goodPlan(input)
+  p.sessions[0].steps[1]='手握球拍在标准羽毛球场完成六点步法（20分钟）'
+  assert.match(validatePlan(p,input).errors.join(','),/unavailable-resources:racket,court/)
+})
+
+test('T37 missing top-level safety is corrected once with an explicit value',async()=>{
+  let calls=0
+  const result=await generateV2(base(),{settings,transport:async()=>{
+    const plan=goodPlan();if(++calls===1)delete plan.safety
+    return payload(plan)
+  }})
+  assert.equal(result.status,'model')
+  assert.equal(result.calls,2)
+  assert.match(result.attempts[1].prompt.user,/请在JSON根对象直接添加 safety/)
+  assert.match(result.plan.safety,/出现不适|疼痛/)
+})
+
+test('T38 undeclared mirror gets a resource-specific correction',async()=>{
+  let calls=0
+  const result=await generateV2(base(),{settings,transport:async()=>{
+    const plan=goodPlan();if(++calls===1)plan.sessions[0].steps[1]='对镜核对动作并做无球步法（20分钟）'
+    return payload(plan)
+  }})
+  assert.equal(result.status,'model')
+  assert.equal(result.calls,2)
+  assert.match(result.attempts[1].prompt.user,/输入未列出镜子/)
 })
 

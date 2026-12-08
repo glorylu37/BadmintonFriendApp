@@ -364,7 +364,7 @@ test('TC23A cloud-v2 正常入口编辑→生成→确认→恢复保留任务�
   const calls = []
   const modelPlan = {
     disposition: 'recommend', summary: '合成样例优先练习回位恢复', priority: '回位恢复', weeklyGoal: '每周3天，每次25分钟',
-    sessions: ['前后回位', '左右回位'].map(name => ({ name, duration: '25分钟', sets: '2组', rest: '1分钟', steps: ['低强度关节热身', '小步移动后回到起点', '慢走整理'] })),
+    sessions: ['前后回位', '左右回位'].map(name => ({ name, duration: '25分钟', sets: '2组', rest: '休息已计入步骤时间', steps: ['热身：原地关节活动（5分钟）', '小步移动后回到起点（15分钟）', '慢走整理（5分钟）'] })),
     safety: '不适时立即停止', evidence: ['score:timing', 'score:chain', 'score:recovery'], limitations: ['仅基于合成样例，未分析视频']
   }
   let modelCalls = 0

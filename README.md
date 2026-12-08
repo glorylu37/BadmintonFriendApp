@@ -19,11 +19,11 @@
 
 ## 微信云开发与 AI
 
-环境 ID 填入 `utils/config.js`。当前训练计划使用 `generateTrainingPlan` 云函数调用 zrocode 外部 OpenAI 兼容接口（默认 Responses API）；地址、模型和 API Key 只放云函数环境变量，不能写到前端、Git、报告或聊天。不要进入云开发的内置 AI 入口，本方案不需要标准版套餐。曾公开的密钥请撤销换新。
+环境 ID 填入 `utils/config.js`。当前小程序默认调用 `generateTrainingPlanV2` 云函数；函数读取已登录微信身份，并只接收结构化指标、来源、证据和训练约束。该函数用 DeepSeek Chat Completions 生成建议，云函数环境变量为 `EXP8_AI_API_KEY` 和可选的 `EXP8_AI_MODEL`。密钥只放云函数环境变量，不能写进前端、Git、报告、运行记录或聊天。不要进入云开发内置 AI 入口。
 
-七个云函数：syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan。配置步骤、数据库规则和截图清单见 [微信配置说明](docs/wechat-setup.md)。
+云函数包括 syncUser、listBanners、listHistory、saveAssessment、adminListUsers、adminGetUser、generateTrainingPlan 和 generateTrainingPlanV2。配置步骤、数据库规则和截图清单见 [微信配置说明](docs/wechat-setup.md)。
 
-代码当前只使用 zrocode 中转站；`AI_MODEL=auto` 时会先请求 `/v1/models` 自动选择可用文本模型，再请求 `/v1/responses`，无需手动查看模型 ID。为避免 Chat Completions 路由超时，当前版本固定使用 Responses API，云函数环境中的旧 `AI_API_MODE=chat` 会被忽略。其他模型供应商接口已移除。消费版聊天账号不等于 API 权限。免费额度、套餐与费用以 zrocode 控制台为准。迁移不会自动购买、创建付费环境或部署云函数。
+云函数部署包由 `scripts/exp8-cloud-package.js` 从 `exp7/`、`exp8/` 与 `rag/` 源码生成；打包前运行 `node scripts/exp8-cloud-package.js`，再在微信开发者工具中上传并部署云函数。生成的扁平源码包被 `.gitignore` 排除，源文件和生成脚本保留在仓库。模型账号、可用额度及费用以当前服务商控制台为准。迁移和测试不会自动购买套餐、创建环境或部署云函数。
 
 ## 验证
 
@@ -32,6 +32,9 @@ npm run check
 npm test
 npm run check:wechat
 npm run check:baseline
+node --test exp7/tests.js
+node --test exp9/tests.js
+node scripts/exp8-cloud-package.js --check
 ```
 
 本地测试使用模拟 wx/数据库/模型响应；官方 WXML/WXSS 编译器验证模板与样式，不等于真实模拟器或云端 AI 成功。最新结果见 [复测矩阵](docs/migration-test-matrix.md) 和 [实际输出](docs/validation-evidence-2026-10-11.txt)。
@@ -46,10 +49,14 @@ npm run exp6:all
 
 正常流程会使用本地 `.env` 的模型配置；测试通过注入模型和transport覆盖参数错误、工具异常、超时、步数上限和确认拒绝。密钥仍只允许出现在 `.env`，不写入日志、报告或仓库。
 
+## 实验9 Harness 可靠性
+
+`exp9/` 固定20条用例，记录真实模型、无模型边界和受控故障注入三组结果。当前二轮记录位于 `exp9/results/round2-live-final-20261208/`：20/20自动检查通过，关键用例E01、E06、E07重复运行9/9通过。记录了14,068个可取得的模型Token；费用未核算。受控夹具不是模型失败证据，自动通过也不能证明人体训练效果。逐例内容复核和三版本对比见 `exp9/results/final-content-review-20261208.md` 和 `exp9/results/final-comparison-20261208.json`。
+
 ## 课程和历史
 
 - 软件应用开发：只使用本目录的原生微信项目。
 - 移动应用开发：`C:\Users\卢贵余\Desktop\移动应用开发\BadmintonFriendApp-UniApp` 保持原状。
 - 本次迁移源为同课程 `badmintonfriend-uni` 中已迁移的原生源码（796ff0f），不复制旧 uni-app 归档或构建产物；之后请在当前项目继续修改。
 - 覆盖前提交5ae11b1、实验标签 exp4-v0.1-runnable / exp4-v0.2-tested 均保留。旧PDF和旧截图未随本次覆盖更新，不能当成本次原生版实操证据。
-- 保留原远程仓库地址，不自动推送。项目采用 [MIT License](LICENSE)。
+- 最终源码仓库：[BadmintonFriendApp on GitHub](https://github.com/glorylu37/BadmintonFriendApp)。阶段性修改不自动推送；期末提交版本会按提交清单同步。项目采用 [MIT License](LICENSE)。

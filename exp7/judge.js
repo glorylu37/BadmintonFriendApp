@@ -15,8 +15,12 @@ function unsupportedObservation(value) {
 function missingDependencies(plan, input) {
   const available = Array.isArray(input.constraints?.equipment) ? input.constraints.equipment.join(' ') : ''
   const sessions = JSON.stringify(plan.sessions || [])
+  const actionText = (plan.sessions || []).flatMap(item => item?.steps || []).join(' ')
+    .replace(/徒手[^，。；]*|无拍[^，。；]*/g, '')
   const requirements = [
     { key: 'shuttle', mention: /抛球|自抛|颠球|接球|持球|喂球|送球|实球练习|有球练习/, available: /羽毛球(?!拍)|(?:^|\s)球(?:\s|$)|shuttle/i },
+    { key: 'racket', mention: /(?:手握|握|持|使用)球拍|持拍|挥拍|racket/i, available: /球拍|racket/i, text: actionText },
+    { key: 'court', mention: /标准(?:羽毛球)?球场|羽毛球场|场地全场|全场六点|球网/, available: /球场|场地|球网/, text: actionText },
     { key: 'partner', mention: /搭档|同伴|伙伴|陪练/, available: /搭档|同伴|伙伴|陪练/ },
     { key: 'coach', mention: /教练/, available: /教练/ },
     { key: 'shuttle-machine', mention: /发球机|喂球机/, available: /发球机|喂球机/ },
@@ -25,7 +29,7 @@ function missingDependencies(plan, input) {
     { key: 'resistance-band', mention: /弹力带|阻力带/, available: /弹力带|阻力带/ },
     { key: 'jump-rope', mention: /跳绳/, available: /跳绳/ }
   ]
-  return requirements.filter(rule => rule.mention.test(sessions) && !rule.available.test(available)).map(rule => rule.key)
+  return requirements.filter(rule => rule.mention.test(rule.text || sessions) && !rule.available.test(available)).map(rule => rule.key)
 }
 function validatePlan(plan, input) {
   const errors = []
@@ -42,6 +46,14 @@ function validatePlan(plan, input) {
     }
     const match = /^(\d+(?:\.\d+)?)分钟$/.exec(item.duration)
     if (!match || +match[1] > input.constraints.minutesPerSession || +match[1] <= 0) errors.push('duration-exceeds-budget-or-invalid')
+    const stepTimes = item.steps.map(step => [...step.matchAll(/(\d+(?:\.\d+)?)\s*(分钟|分|秒)/g)])
+    if (stepTimes.some(values => values.length !== 1)) {
+      errors.push(stepTimes.some(values => values.length > 1) ? 'step-time-ambiguous' : 'step-time-missing')
+    } else {
+      const minutes = stepTimes.reduce((sum, values) => sum + Number(values[0][1]) / (values[0][2] === '秒' ? 60 : 1), 0)
+      if (minutes > input.constraints.minutesPerSession + 0.01) errors.push('step-duration-exceeds-budget')
+      if (match && Math.abs(minutes - Number(match[1])) > 0.01) errors.push('step-duration-mismatch')
+    }
   }
   const expected = input.assessment.evidence
   if (!Array.isArray(plan.evidence) || new Set(plan.evidence).size !== plan.evidence.length ||

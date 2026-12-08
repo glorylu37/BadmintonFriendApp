@@ -36,6 +36,19 @@ function sourceDigest(sourceRoot) {
   return { sourceHash, sourceFiles }
 }
 
+function sourceCommit(sourceRoot, version) {
+  let commit = ''
+  try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {}
+  if (version === 'baseline') {
+    const manifest = path.join(__dirname, 'baseline-manifest.json')
+    if (fs.existsSync(manifest)) {
+      const value = JSON.parse(fs.readFileSync(manifest, 'utf8'))
+      commit = value.commit || value.sourceCommit || commit
+    }
+  }
+  return commit
+}
+
 function safeSettings(settings) {
   const { apiKey, ...publicSettings } = settings
   return publicSettings
@@ -122,10 +135,7 @@ async function main() {
   } else {
     const runId = args.runId || `${version}-${Date.now()}`
     outputDir = path.resolve(args.outputDir || path.join(__dirname, 'results'), runId)
-    let commit = ''
-    try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {}
-    const baselineManifest = path.join(__dirname, 'baseline-manifest.json')
-    if (fs.existsSync(baselineManifest)) { const manifest = JSON.parse(fs.readFileSync(baselineManifest, 'utf8')); commit = manifest.commit || manifest.sourceCommit || commit }
+    const commit = sourceCommit(sourceRoot, version)
     run = { schemaVersion: 1, runId, version, executionMode: args.real ? 'live' : 'offline', startedAt: new Date().toISOString(), completedAt: null,
       provenance: { commit, sourceRootLabel: path.basename(sourceRoot), sourceFiles: digest.sourceFiles, ...metadata, settings }, cases: cases.map(initialRecord), summary: null, status: 'running' }
     run.summary = summarize(run.cases)
@@ -188,4 +198,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error.stack || error.message); process.exitCode = 1 })
-module.exports = { parseArgs, sourceDigest, summarize, checkResume, main }
+module.exports = { parseArgs, sourceDigest, sourceCommit, summarize, checkResume, main }

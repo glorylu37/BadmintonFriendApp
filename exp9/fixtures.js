@@ -34,8 +34,8 @@ function fixtureTransport(item) {
     if (item.fixture === 'invalid-then-valid' && calls === 1) return completion('this is not JSON')
     const plan = validPlan(item.input)
     if (item.fixture === 'unsupported-observation') plan.summary = '从视频分析发现你的膝关节轨迹异常，应强化回位恢复'
-    if (item.fixture === 'unavailable-equipment') plan.sessions[0].steps[1] = '手握球拍在标准羽毛球场完成六点步法（10分钟）'
-    if (item.fixture === 'over-budget-steps') plan.sessions[0].steps = ['热身（5分钟）', '徒手步法（20分钟）', '整理（5分钟）']
+    if (item.fixture === 'unavailable-equipment' && calls === 1) plan.sessions[0].steps[1] = '手握球拍在标准羽毛球场完成六点步法（10分钟）'
+    if (item.fixture === 'over-budget-steps' && calls === 1) plan.sessions[0].steps = ['热身（5分钟）', '徒手步法（20分钟）', '整理（5分钟）']
     return completion(plan, item.group === 'injected' ? 'exp9-injected-fixture' : 'exp9-offline-fixture')
   }
 }

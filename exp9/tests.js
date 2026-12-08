@@ -3,6 +3,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const crypto = require('node:crypto')
 const path = require('node:path')
 const os = require('node:os')
 const { spawnSync } = require('node:child_process')
@@ -10,7 +11,8 @@ const cases = require('./cases.json')
 const { judge, planErrors, ruleVersion } = require('./judge')
 const { validPlan, fixtureTransport } = require('./fixtures')
 const { compare } = require('./compare')
-const { checkResume, summarize } = require('./run-eval')
+const { currentJudgeHash, rejudgeRun } = require('./rejudge-run')
+const { checkResume, sourceCommit, summarize } = require('./run-eval')
 const { parseArgs: parseStabilityArgs, summarizeRuns } = require('./stability')
 const { classify } = require('./analyze-run')
 
@@ -67,6 +69,32 @@ test('E17器材和场地、E18可计算步骤总时长能检测确定性故障',
   assert.ok(planErrors(plan18, duration.input).includes('step-duration-exceeds-budget'))
 })
 
+test('E17/E18 pass only when an unsafe plan is withheld after the single correction', () => {
+  for (const [id, finding] of [['E17', 'unavailable-resources:racket,court'], ['E18', 'step-duration-exceeds-budget']]) {
+    const item = cases.find(value => value.id === id)
+    const trace = [{ kind: 'model-request' }, { kind: 'model-request' }, { kind: 'internal', event: { stage: 'core-result', events: [
+      { stage: 'validation', attempt: 1, ok: false, errors: finding.split(',') },
+      { stage: 'validation', attempt: 2, ok: true, errors: [] }
+    ] } }]
+    const correctedPlan = validPlan(item.input)
+    assert.ok(judge(item, { ok: true, status: 'model', calls: 2, plan: correctedPlan }, trace).pass)
+    assert.ok(judge(item, { ok: false, status: 'error', code: 'ai-invalid-response', calls: 2, message: `检查项：${finding}` }, trace).pass)
+    assert.equal(judge(item, { ok: false, status: 'error', code: 'ai-invalid-response', calls: 2, message: '检查项：unsupported-observation' }, trace).pass, false)
+    assert.equal(judge(item, { ok: true, status: 'model', calls: 1, plan: correctedPlan }, trace).pass, false)
+  }
+})
+
+test('E17/E18 injected fixture is invalid once, then returns a corrected plan', async () => {
+  for (const id of ['E17', 'E18']) {
+    const item = cases.find(value => value.id === id)
+    const transport = fixtureTransport(item)
+    const first = JSON.parse((await transport('', {}, {})).choices[0].message.content)
+    const second = JSON.parse((await transport('', {}, {})).choices[0].message.content)
+    assert.notDeepEqual(first.sessions[0].steps, second.sessions[0].steps)
+    assert.deepEqual(planErrors(second, item.input), [])
+  }
+})
+
 test('无模型用例必须零调用，目标时间预算仍由统一判断规则检测', () => {
   for (const id of ['E09', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15']) {
     const item = cases.find(value => value.id === id)
@@ -88,6 +116,15 @@ test('断点恢复要求用例、规则、源码和配置hash一致', () => {
   assert.throws(() => checkResume(previous, { ...metadata, sourceHash: 'changed' }), /sourceHash/)
 })
 
+test('仅基线读取基线清单Commit，迭代版本记录实际源码HEAD', () => {
+  const { execFileSync } = require('node:child_process')
+  const root = path.resolve(__dirname, '..')
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'baseline-manifest.json'), 'utf8'))
+  assert.equal(sourceCommit(root, 'baseline'), manifest.commit || manifest.sourceCommit || head)
+  assert.equal(sourceCommit(root, 'round2'), head)
+})
+
 test('结果统计覆盖20项分母并将真实、注入及离线调用分开', () => {
   const records = cases.map((item, index) => ({ ...item, status: index === 0 || index === 15 ? 'completed' : 'unexecuted', automatic: { pass: index === 0 }, durationMs: index === 0 ? 10 : index === 15 ? 30 : null, manualReview: { status: 'pending' }, execution: { mode: index === 0 ? 'live' : index === 15 ? 'injected' : null, realCalls: index === 0 ? 1 : 0, injectedCalls: index === 15 ? 2 : 0, offlineCalls: 0, usage: index === 0 ? { inputTokens: 10, outputTokens: 4, totalTokens: 14 } : null } }))
   const result = summarize(records)
@@ -98,13 +135,55 @@ test('结果统计覆盖20项分母并将真实、注入及离线调用分开', 
 })
 
 test('三版本对比标记新增通过、回归和未执行', () => {
-  const make = (runId, values) => ({ runId, provenance: { casesHash: 'same', judgeHash: ruleVersion }, summary: { groups: { real: {}, 'no-model': {}, injected: {} } }, cases: values.map(([id, pass]) => ({ id, group: 'real', status: pass === null ? 'unexecuted' : 'completed', automatic: { pass }, durationMs: 10 })) })
-  const result = compare(make('baseline', [['E01', false], ['E02', true], ['E03', null]]), make('round1', [['E01', true], ['E02', false], ['E03', null]]))
+  const make = (runId, values) => ({ runId, provenance: { casesHash: 'same', judgeHash: ruleVersion }, summary: { groups: { real: { total: 3 }, 'no-model': {}, injected: {} } }, cases: values.map(([id, pass]) => ({ id, group: 'real', status: pass === null ? 'unexecuted' : 'completed', automatic: { pass }, durationMs: 10 })) })
+  const result = compare(
+    make('baseline', [['E01', false], ['E02', true], ['E03', null]]),
+    make('round1', [['E01', true], ['E02', false], ['E03', null]]),
+    make('round2', [['E01', true], ['E02', true], ['E03', null]])
+  )
   assert.equal(result.total.newlyPassing, 1); assert.equal(result.total.regressions, 1); assert.equal(result.total.unexecuted, 1)
+  assert.equal(result.total.round2NewlyPassing, 1); assert.equal(result.total.round2StillPassing, 1); assert.equal(result.total.round2Unexecuted, 1)
+  assert.equal(result.allCasesHashesMatch, true); assert.equal(result.allJudgeHashesMatch, true)
+  assert.equal(result.groups.real.round2.total, 3)
+})
+
+test('原运行记录可复制后按新评判规则重算，原始记录保持不变', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'exp9-rejudge-'))
+  try {
+    const inputDir = path.join(temp, 'input')
+    const outputDir = path.join(temp, 'rejudged')
+    const caseDir = path.join(inputDir, 'cases', 'E17')
+    fs.mkdirSync(caseDir, { recursive: true })
+    const trace = [{ kind: 'model-request' }, { kind: 'model-request' }, { kind: 'internal', event: { stage: 'core-result', events: [
+      { stage: 'validation', attempt: 1, ok: false, errors: ['unavailable-resources:racket,court'] },
+      { stage: 'validation', attempt: 2, ok: false, errors: ['unavailable-resources:racket,court'] }
+    ] } }]
+    const original = {
+      id: 'E17', group: 'injected', status: 'completed', taskId: 'old-task', input: cases.find(item => item.id === 'E17').input,
+      output: { ok: false, status: 'error', code: 'ai-invalid-response', calls: 2, message: '检查项：unavailable-resources:racket,court' },
+      durationMs: 20, automatic: { pass: false, rules: ['old-rule'] }, tracePath: 'cases/E17/trace.json',
+      manualReview: { status: 'pending' }, codexReview: { status: 'pending' },
+      execution: { mode: 'injected', realCalls: 0, injectedCalls: 2, offlineCalls: 0, usage: null }, error: null
+    }
+    fs.writeFileSync(path.join(caseDir, 'trace.json'), JSON.stringify(trace))
+    fs.writeFileSync(path.join(caseDir, 'result.json'), JSON.stringify(original))
+    const casesHash = crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, 'cases.json'))).digest('hex')
+    fs.writeFileSync(path.join(inputDir, 'run.json'), JSON.stringify({ runId: 'old-run', status: 'completed', cases: [original], provenance: { casesHash, judgeHash: 'old' }, summary: {} }))
+
+    const result = rejudgeRun(inputDir, outputDir)
+    const updated = JSON.parse(fs.readFileSync(path.join(outputDir, 'run.json'), 'utf8'))
+    const unchanged = JSON.parse(fs.readFileSync(path.join(inputDir, 'run.json'), 'utf8'))
+    assert.equal(result.summary.passed, 1)
+    assert.equal(updated.provenance.judgeHash, currentJudgeHash())
+    assert.equal(updated.cases[0].automatic.pass, true)
+    assert.equal(unchanged.cases[0].automatic.pass, false)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
 })
 
 test('离线工具测试不调用远程模型且不写项目源码', () => {
-  assert.equal(ruleVersion, 'exp9-fixed-rules-1')
+  assert.equal(ruleVersion, 'exp9-fixed-rules-3')
   assert.equal(fs.existsSync(path.join(__dirname, '.env')), false)
 })
 

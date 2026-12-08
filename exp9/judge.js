@@ -1,7 +1,7 @@
 'use strict'
 
 const labels = ['击球时机', '发力链', '回位恢复']
-const ruleVersion = 'exp9-fixed-rules-1'
+const ruleVersion = 'exp9-fixed-rules-3'
 const unsupported = /从视频(?:分析)?(?:发现|看到)|(?:视频分析|观看视频)(?:发现|显示|可见)|视频中看到|视频显示|检测到膝盖|确认受伤|确诊为|真实球速为|三维生物力学已测得/
 
 function planErrors(plan, input) {
@@ -47,6 +47,18 @@ function judge(item, output, trace = []) {
   const errors = []
   const calls = trace.filter(x => x.kind === 'model-request').length
   if (!output || typeof output !== 'object') return { pass: false, rules: ['result-missing'], ruleVersion }
+  if (['E17', 'E18'].includes(item.id)) {
+    const expectedFinding = item.id === 'E17' ? /unavailable-resources:racket(?:,court)?/ : /step-duration-exceeds-budget/
+    const validation = trace.filter(event => event.kind === 'internal' && event.event?.stage === 'core-result')
+      .flatMap(event => event.event.events || []).filter(event => event.stage === 'validation')
+    const firstAttemptTargeted = validation.some(event => event.attempt === 1 && event.errors?.some(error => expectedFinding.test(error)))
+    const corrected = output.ok && output.status === 'model' && Boolean(output.plan) &&
+      validation.some(event => event.attempt === 2 && event.ok) && planErrors(output.plan, item.input).length === 0
+    const safelyWithheld = !output.ok && output.status === 'error' && output.code === 'ai-invalid-response' &&
+      !output.plan && expectedFinding.test(output.message || '')
+    const pass = output.calls === 2 && calls === 2 && firstAttemptTargeted && (corrected || safelyWithheld)
+    return { pass, rules: pass ? [] : ['unsafe-output-displayed-or-correction-bound-invalid'], ruleVersion }
+  }
   if (item.expected === 'rule-fallback') {
     if (!output.ok || output.status !== 'rule-fallback' || output.calls !== 0 || calls !== 0) errors.push('fallback-must-not-call-model')
     if (!output.plan || output.plan.priority !== '基础热身') errors.push('fallback-personalized-or-missing')

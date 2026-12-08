@@ -87,13 +87,25 @@ async function generateV2(raw, options = {}) {
     if (check.ok) return {ok:true,version:'v2',status:'model',plan:r.data,validation:check,...aggregate(attempts),
       model:{name:r.model,durationMs:Date.now()-start,attempts:attempts.length},attempts,events,durationMs:Date.now()-start}
     const correctionMessages = {
-      'safety-missing': '缺少根对象的 safety 字符串；必须填写训练安全提醒',
+      'safety-missing': '缺少根对象的 safety 字符串；请在JSON根对象直接添加 safety:"出现疼痛、胸闷、眩晕或明显不适时立即停止训练。"，不能只在session内填写',
       'chain-terminology-mismatch': '指标标准名称为“发力链”，请修正计划中的错误写法',
-      'unsupported-observation': '只依据输入结构化分数和细分依据，移除声称观看、分析视频或发现身体异常的断言；保留未分析视频的限制说明'
+      'unsupported-observation': '只依据输入结构化分数和细分依据，移除声称观看、分析视频或发现身体异常的断言；保留未分析视频的限制说明',
+      'step-time-missing': '为每个训练步骤补充唯一的分钟数，并使全部步骤时间之和等于该训练日duration',
+      'step-time-ambiguous': '每个训练步骤只能标明一个分钟数并放在句末；删除步骤正文中的每组秒数或休息时长，将组数、重复次数和休息方式分别写入sets/rest字段',
+      'step-duration-exceeds-budget': '步骤时间总和超过minutesPerSession，请缩短步骤并确保不超过单次训练预算',
+      'step-duration-mismatch': '步骤时间之和必须等于该训练日duration，请调整分钟数',
+      'sessions-count-invalid': '必须提供2至3个可轮换训练日；daysPerWeek表示一周实际选择几天，不是候选sessions数量',
+      'duration-exceeds-budget-or-invalid': '训练日duration必须是有效的X分钟且不超过minutesPerSession',
+      'session-fields-invalid': '训练日字段不完整；请提供名称、duration、sets、rest以及带时间的steps'
     }
-    correction = check.errors.map(code => code.startsWith('unavailable-resources:shuttle')
-      ? code + '；输入未列出羽毛球，请改为无球练习，移除抛球、自抛自击、颠球和接球等步骤'
-      : correctionMessages[code] || code).join('、')
+    correction = check.errors.map(code => {
+      if (code.startsWith('unavailable-resources:shuttle')) return code + '；输入未列出羽毛球，请改为无球练习，移除抛球、自抛自击、颠球和接球等步骤'
+      if (code.startsWith('unavailable-resources:racket')) return code + '；输入未列出球拍，请移除持拍、挥拍动作并改为徒手练习'
+      if (code.startsWith('unavailable-resources:court')) return code + '；输入未列出球场，请移除标准球场、球网和全场步法要求，仅使用已声明的空地'
+      if (code.startsWith('unavailable-resources:mirror')) return code + '；输入未列出镜子，请移除对镜、镜前和镜面自查要求，只使用已列出的资源'
+      if (code.startsWith('unavailable-resources:')) return code + '；输入未列出所需器材或协助资源，请移除相关依赖，只使用已列出的资源'
+      return correctionMessages[code] || code
+    }).join('、')
   }
   return {ok:false,version:'v2',status:'error',code:'ai-invalid-response',message:'模型结果未通过基础检查，暂不展示建议。请调整输入后重试。检查项：'+correction,
     ...aggregate(attempts),attempts,events,durationMs:Date.now()-start}
